@@ -4,7 +4,7 @@ const userSchema = mongoose.Schema({
     firstName: String,
     lastName: String,
     username: String,
-    phoneNumber: int
+    phoneNumber: String
 })
 
 module.exports = mongoose.model("User", userSchema);

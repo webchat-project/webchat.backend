@@ -11,17 +11,14 @@ module.exports = {
         .ther(r => res.json(r))
     },
 
-    getUserByPhoneNumber: (req, res) => {
-        User.findOne({phoneNumber: req.params.phoneNumber})
-        .then(r => res.json(r))
-    },
-
     createUser: (req, res) => {
         User.create({
             firstName: req.body.firstName,
             lastName: req.body.lastName,
             surname: req.body.surname,
-            phoneNumber: req.body.phoneNumber
+            email: req.body.email,
+            password: req.body.password
+            
         })
         .then(() => res.send(`Utente ${req.body.surname} creato`))
     }

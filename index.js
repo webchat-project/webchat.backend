@@ -1,10 +1,16 @@
 const express = require('express');
-const mongoose = require('mongoose');
+const mongoose = require('mongoose'); // interagisce con il moongo db server
 const app = express();
 const http = require('http');
 const cors = require('cors');
 const users = require('./routes/users');
-const port = 3001;
+require('dotenv').config();
+//const port = 3001;
+
+
+//senza questa stringa, il metodo POST di qualsiasi controller non funziona, perché non vengono riconosciuti i JSONù
+app.use(cors());
+app.use(express.json());
 
 
 const { Server } = require('socket.io');
@@ -26,6 +32,8 @@ const io = new Server(server, {
 
 
 
+
+
 //socket io funziona tramite gli eventi
 io.on("connection", (socket) => {
   console.log(`\nUser connected: ${socket.id}`);
@@ -38,16 +46,18 @@ io.on("connection", (socket) => {
 
 
 
-server.listen(port, () => console.log(`WebChat Server is running on port ${port}...`));
+server.listen(process.env.PORT, () => console.log(`WebChat Server is running on port ${process.env.PORT}...`));
 
 
-mongoose.connect("mongodb+srv://prova:prova@progettoweb.9eqm2hf.mongodb.net/?retryWrites=true&w=majority");
+
+
+
+mongoose.connect(process.env.MONGO_URL);
+
 const db = mongoose.connection;
-db.once("open", () => { console.log("accesso al database effettuato"); });
+db.once("open", () => { console.log("Accesso al database effettuato."); });
 
-//senza questa stringa, il metodo POST di qualsiasi controller non funziona, perché non vengono riconosciuti i JSON
-app.use(express.json());
-app.use(cors());
+
 
 app.use('/users', users);
 

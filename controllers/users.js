@@ -1,5 +1,7 @@
 const User = require('../models/users')
 
+
+
 module.exports = {
     getAllUsers: (req, res) => {
         User.find()

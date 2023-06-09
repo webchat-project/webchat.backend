@@ -5,28 +5,25 @@ const brcypt = require("bcrypt");
 
 //oggetto composto da 3 proprietà
 module.exports = {
+    
     createUser: async (req, res) => {
 
-        try {
-            const { firstName, lastName, email, password } = req.body;
-            const hashedPassword = await brcypt.hash(password, 10);
-            const emailCheck = await User.findOne({ email });
+        const { firstName, lastName, email, password } = req.body;
 
-            if (emailCheck) {
-                return res.json({ msg: "Email già usato!"});
-            } else {
-                User.create({
-                    firstName: firstName,
-                    lastName: lastName,
-                    email: email,
-                    password: hashedPassword
+        const hashedPassword = await brcypt.hash(password, 10);
+        const emailCheck = await User.findOne({ email });
 
-                })
-                    .then(() => res.send(`Utente ${email} creato.`));
-            }
-        } catch (e) {
-            next(e);
-          
+        if (emailCheck) {
+            return res.json({ msg: "Email già usato!", status: false });
+        } else {
+            User.create({
+                firstName: firstName,
+                lastName: lastName,
+                email: email,
+                password: hashedPassword
+
+            })
+                .then(() => res.send({ msg: `Utente ${email} creato.`, status: true }));
         }
 
     },

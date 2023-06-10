@@ -1,5 +1,7 @@
 const Chat = require("../models/chats");
 const User = require("../models/users");
+
+
 module.exports = {
   getChatsByUsername: async (req, res) => {
     const user = await User.findOne({username: req.body.username}).populate('chats');

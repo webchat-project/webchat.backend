@@ -3,7 +3,7 @@ const mongoose = require('mongoose'); // interagisce con il moongo db server
 const app = express();
 const http = require('http');
 const cors = require('cors');
-const users = require('./routes/users');
+const userRouter = require('./routes/users');
 require('dotenv').config();
 //const port = 3001;
 
@@ -22,18 +22,18 @@ app.get('/', (req, res) => res.send('WebChat Backend'));
 
 
 
-
+/*
 const io = new Server(server, {
   cors: {
-    origin: "http://localhost:5000",
+    origin: "http://localhost:3001",
     methods: ["GET", "POST", "PUT"]
   }
 });
+*/
 
 
 
-
-
+/*
 //socket io funziona tramite gli eventi
 io.on("connection", (socket) => {
   console.log(`\nUser connected: ${socket.id}`);
@@ -42,7 +42,7 @@ io.on("connection", (socket) => {
     console.log("User Disconnected", socket.id);
   });
 });
-
+*/
 
 
 
@@ -52,14 +52,19 @@ server.listen(process.env.PORT, () => console.log(`WebChat Server is running on 
 
 
 
-mongoose.connect(process.env.MONGO_URL);
+mongoose.connect(process.env.MONGO_URL,{
+  useNewUrlParser: true,
+  useUnifiedTopology: true,
+});
 
 const db = mongoose.connection;
-db.once("open", () => { console.log("Accesso al database effettuato."); });
+db.once("open", () => { console.log("Accesso al database effettuato..."); });
 
 
 
-app.use('/users', users);
+
+//router per user
+app.use('/user', userRouter);
 
 
 

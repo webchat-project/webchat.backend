@@ -43,6 +43,7 @@ module.exports = {
         }
         else {
             //delete user.password;
+            //Qui si deve metere il metodo per calcolare tocken
             return res.json({ msg: `Utente ${email} trovato.`, status: true, jwtToken: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjM0OTM4MjI5ODUiLCJuYW1lIjoiR2xlZGlNZXRhIiwiaWF0IjoxNTE2MjM5MDIyNTU1NX0.z4Cgxch0FiYY9suwwY5kO03TYD8JuXQnMbmHZjkdN0Q" });
         }
 

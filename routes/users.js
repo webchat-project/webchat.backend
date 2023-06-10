@@ -7,11 +7,15 @@ const userController = require('../controllers/users');
 
 //creazione del utente
 router.post('/signup', userController.createUser);
-///http://localhost:5000/users
+router.post('/login', userController.getUserByEmail);
+
+///http://localhost:5000/user
 router.get('/', userController.getAllUsers);
 //router.get('/:phoneNumber', userController.getUserByPhoneNumber);
-///http://localhost:5000/users/:username
+
+///http://localhost:5000/user/:username
 router.get('/:username', userController.getUserByUsername);
+
 
 
 

@@ -64,7 +64,7 @@ db.once("open", () => { console.log("Accesso al database effettuato..."); });
 
 
 //router per user
-app.use('/users', userRouter);
+app.use('/user', userRouter);
 
 
 

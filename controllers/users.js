@@ -42,14 +42,14 @@ module.exports = {
 
         if (!ispassValid) {
             return res.json({ msg: "Email o Password non corretto!", status: false });
-        }
-
-        else {
+        } else {
             const jwtToken = generateJWTToken(user);
-            return res.json({ jwtToken: jwtToken });
+            return res.json({ msg: `Utente ${email} trovato.`, status: true, jwtToken: jwtToken });
         }
 
     },
+
+
 
 
     getAllUsers: (req, res) => {

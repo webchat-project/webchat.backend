@@ -1,5 +1,6 @@
 const User = require('../models/users');
 const brcypt = require("bcrypt");
+const { generateJWTToken } = require('../routes/jwtTokenUtil');
 
 
 
@@ -28,7 +29,7 @@ module.exports = {
 
     },
 
-    getUserByEmail: async (req, res) => {
+    login: async (req, res) => {
 
         const { email, password } = req.body;
 
@@ -38,13 +39,14 @@ module.exports = {
             return res.json({ msg: "Email o Password non corretto!", status: false });
 
         const ispassValid = await brcypt.compare(password, user.password);
+
         if (!ispassValid) {
             return res.json({ msg: "Email o Password non corretto!", status: false });
         }
+
         else {
-            //delete user.password;
-            //Qui si deve metere il metodo per calcolare tocken
-            return res.json({ msg: `Utente ${email} trovato.`, status: true, jwtToken: "JWT_TOKEN" });
+            const jwtToken = generateJWTToken(user);
+            return res.json({ jwtToken: jwtToken });
         }
 
     },

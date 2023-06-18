@@ -4,8 +4,9 @@ const app = express();
 const http = require('http');
 const cors = require('cors');
 const userRouter = require('./routes/users');
+const chatsRouter = require('./routes/chats')
 const { Server } = require('socket.io');
-const { authenticator, verifyJWTToken } = require('./routes/jwtTokenUtil');
+const { authenticator, verifyJWTToken } = require('./auth/jwtTokenUtil');
 require('dotenv').config();
 
 
@@ -42,6 +43,9 @@ app.use((req, res, next) => {
 
 //router per user
 app.use('/user', userRouter);
+
+// Router per le chat
+app.use('/chats', chatsRouter)
 
 
 /*

@@ -1,6 +1,6 @@
 const User = require("../models/users");
 const brcypt = require("bcrypt");
-const { generateJWTToken } = require("../routes/jwtTokenUtil");
+const { generateJWTToken } = require("../auth/jwtTokenUtil");
 
 //oggetto composto da 3 proprietà
 module.exports = {
@@ -44,7 +44,7 @@ module.exports = {
     },
 
 
-    
+
     getAllUsers: (req, res) => {
         User.find().then((r) => res.json(r));
     },

@@ -1,8 +1,8 @@
 const User = require("../models/users");
 const brcypt = require("bcrypt");
 const { generateJWTToken } = require("../auth/jwtTokenUtil");
+const jwtTokenUtil = require("../auth/jwtTokenUtil");
 
-//oggetto composto da 3 proprietà
 module.exports = {
 
     //middleware che crea un nuovo utente se non esiste gia
@@ -43,8 +43,6 @@ module.exports = {
         }
     },
 
-
-
     getAllUsers: (req, res) => {
         User.find().then((r) => res.json(r));
     },
@@ -52,4 +50,78 @@ module.exports = {
     getUserByUsername: (req, res) => {
         User.findOne({ username: req.params.username }).then((r) => res.json(r));
     },
+
+    getProfile: (req, res) => {
+        const userId = jwtTokenUtil.extractUserIdFromJWTToken(req);
+        User.findOne({ _id: userId })
+            .then((user) => res.json({
+                firstName: user.firstName,
+                lastName: user.lastName,
+                email: user.email,
+                image: user.image
+            }));
+    },
+
+    getContactsList: (req, res) => {
+        const userId = jwtTokenUtil.extractUserIdFromJWTToken(req);
+        User.findOne({ _id: userId })
+            .then((user) => User.populate(user, "contacts"))
+            .then( u => {
+                contactsList = []
+                u.contacts.map( el => contactsList.push({
+                    id: el._id,
+                    firstName: el.firstName,
+                    lastName: el.lastName,
+                    image: el.image 
+                }))
+                return res.json(
+                    {
+                        contacts: contactsList
+                    }
+                    )})
+            .catch(err => res.send(400, {msg: err, status: false}));
+    },
+
+    getRequests: (req, res) => {
+        const userId = jwtTokenUtil.extractUserIdFromJWTToken(req);
+        User.findOne({ _id: userId })
+            .then((user) => res.json({
+                requests: user.requests
+            }));
+    },
+
+    postRequest: async (req, res) => {
+        // Primo utente: quello loggato
+        const user1Id = jwtTokenUtil.extractUserIdFromJWTToken(req);
+        // Secondo utente: quello specificato nella richiesta
+        const user2Id = req.body.request.userId;
+
+        const user1 = await User.findOne({ _id: user1Id })
+        const user2 = await User.findOne({ _id: user2Id })
+
+        // L'attributo type della richiesta può essere send o accept
+        switch (req.body.request.type) {
+            case 'send':
+                // L'utente loggato (user1) invia una richiesta all'utente specificato nella richiesta (user2)
+                user1.requests.sent.push(user2Id);      //aggiungo l'utente 2 nelle richieste inviata dell'utente 1
+                await User.findByIdAndUpdate(user1Id, { requests: user1.requests })
+                user2.requests.received.push(user1Id);  //aggiungo l'utente 1 nelle richieste ricevute dall'utente 2
+                await User.findByIdAndUpdate(user2Id, { requests: user2.requests })
+                res.send('Request send!')
+                break;
+            case 'accept':
+                // L'utente loggato (user1) accetta la richiesta dell'utente specificato nella richiesta (user2)
+                user1.requests.received = user1.requests.received.filter(el => el !== user2Id)
+                user1.contacts.push(user2Id)
+                await User.findByIdAndUpdate(user1Id, { requests: user1.requests, contacts: user1.contacts })
+                user2.requests.sent = user2.requests.sent.filter(el => el !== user1Id)
+                user2.contacts.push(user1Id)
+                await User.findByIdAndUpdate(user2Id, { requests: user2.requests, contacts: user2.contacts })
+                res.send(`Request accepted! Now you and ${user2.firstName} ${user2.lastName} are friends!`)
+                break;
+            default:
+                res.send(422, 'Malformed request')
+                break;
+        }
+    }
 };

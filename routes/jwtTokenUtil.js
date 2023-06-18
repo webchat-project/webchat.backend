@@ -26,5 +26,11 @@ module.exports = {
             }
         })
         next();
+    },
+
+    extractUserFromJWTToken(req) {
+        const jwtToken = req.headers.authorization.slice(7);
+        const userInfo = jsonwebtoken.decode(jwtToken);
+        return userInfo;
     }
 }

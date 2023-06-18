@@ -4,22 +4,44 @@ const app = express();
 const http = require('http');
 const cors = require('cors');
 const userRouter = require('./routes/users');
+const { Server } = require('socket.io');
+const { authenticator, verifyJWTToken } = require('./routes/jwtTokenUtil');
 require('dotenv').config();
-//const port = 3001;
 
 
-//senza questa stringa, il metodo POST di qualsiasi controller non funziona, perché non vengono riconosciuti i JSONù
+//senza questa stringa, il metodo POST di qualsiasi controller non funziona, perché non vengono riconosciuti i JSON
 app.use(cors());
 app.use(express.json());
 
-
-const { Server } = require('socket.io');
+// Server
 const server = http.createServer(app);
+server.listen(process.env.PORT, () => console.log(`WebChat Server is running on port ${process.env.PORT}...`));
 
+// MongoDB
+const db = mongoose.connection;
+mongoose.connect(process.env.MONGO_URL, {
+  useNewUrlParser: true,
+  useUnifiedTopology: true,
+});
+db.once("open", () => { console.log("Accesso al database effettuato..."); });
 
 
 app.get('/', (req, res) => res.send('WebChat Backend'));
 
+// Middleware di autenticazione
+app.use((req, res, next) => {
+
+  if (['/user/login', '/user/signup', '/'].includes(req.path)) {   //nell'array sono indicati i path esclusi
+    return next();
+  }
+
+  //middleware di verifica del token
+  verifyJWTToken(req, res, next);
+
+})
+
+//router per user
+app.use('/user', userRouter);
 
 
 /*
@@ -44,27 +66,6 @@ io.on("connection", (socket) => {
 });
 */
 
-
-
-server.listen(process.env.PORT, () => console.log(`WebChat Server is running on port ${process.env.PORT}...`));
-
-
-
-
-
-mongoose.connect(process.env.MONGO_URL,{
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-});
-
-const db = mongoose.connection;
-db.once("open", () => { console.log("Accesso al database effettuato..."); });
-
-
-
-
-//router per user
-app.use('/user', userRouter);
 
 
 

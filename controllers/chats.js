@@ -3,19 +3,18 @@ const User = require("../models/users");
 
 
 module.exports = {
-  getChatsByUsername: async (req, res) => {
-    const user = await User.findOne({username: req.body.username}).populate('chats');
+  getChatsByEmail: async (req, res) => {
+    const user = await User.findOne({ email: req.params.email }).populate('chats');
     return res.status(200).json(user.chats);
-
   },
 
   createChat: async (req, res) => {
     try {
-      const { id_user1, id_user2 } = req.body; // ID dei partecipanti alla chat inviati nella richiesta
+      const { user1Id, user2Id } = req.body; // ID dei partecipanti alla chat inviati nella richiesta
 
       // Verifica se i partecipanti esistono come utenti nel database
-      const existingUser1 = await User.findById(id_user1);
-      const existingUser2 = await User.findById(id_user2);
+      const existingUser1 = await User.findById(user1Id);
+      const existingUser2 = await User.findById(user2Id);
       if (!existingUser1 || !existingUser2) {
         // Uno o entrambi i partecipanti non esistono come utenti nel database
         return res
@@ -25,8 +24,8 @@ module.exports = {
 
       // Crea una nuova chat nel database
       const chat = await Chat.create({
-        id_user1,
-        id_user2,
+        user1Id,
+        user2Id,
         messages: [],
       });
 
@@ -49,4 +48,21 @@ module.exports = {
         });
     }
   },
+
+  getUserChats: async (req, res) => {
+    const userId = jwtTokenUtil.extractUserIdFromJWTToken(req);
+    User.findById(userId).populate('chats').populate('chats.user1Id').populate('chats.user2Id')
+      .then(user => user.chats.map((chat, index, chats) => {
+        return userId === chat.user1Id._id ? {
+          userId: chat.user2Id._id,
+          firstName: chat.user2Id.firstName,
+          lastName: chat.user2Id.lastName,
+          image: chat.user2Id.image,
+          lastMessage: chat.messages[chat.messages.length - 1]
+        } : {
+          //da finire
+        }
+      }))
+
+  }
 };

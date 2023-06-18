@@ -13,8 +13,21 @@ router.post('/login', userController.login);
 router.get('/', userController.getAllUsers);
 //router.get('/:phoneNumber', userController.getUserByPhoneNumber);
 
+// /user/profile get del profilo con nome cognome email immagine
+router.get('/profile', userController.getProfile);
+
+// /user/contacts/list get lista contatti (id, immagine, nome, cognome)
+router.get('/contacts/list', userController.getContactsList)
+
+// /user/requests get richieste dell'utente e tipo (ricevuta/inviata) 
+router.get('/requests/list', userController.getRequests)
+
+// invia richiesta e accetta richiesta
+router.post('/requests', userController.postRequest)
+
+
 ///http://localhost:5000/user/:username
-router.get('/:username', userController.getUserByUsername);
+//router.get('/:username', userController.getUserByUsername);
 
 
 

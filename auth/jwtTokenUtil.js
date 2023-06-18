@@ -16,7 +16,7 @@ module.exports = {
     },
 
     verifyJWTToken(req, res, next) {
-        if (!req.headers.authorization) {
+        if (!req.headers.authorization || !req.headers.authorization.startsWith('Bearer ')) {
             res.send(401, { msg: 'Not authenticated!', status: false })
         }
         const jwtToken = req.headers.authorization.slice(7);
@@ -26,5 +26,11 @@ module.exports = {
             }
         })
         next();
+    },
+
+    extractUserIdFromJWTToken(req) {
+        const jwtToken = req.headers.authorization.slice(7);
+        const userId = jsonwebtoken.decode(jwtToken).id;
+        return userId;
     }
 }

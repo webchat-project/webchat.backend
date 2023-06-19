@@ -4,17 +4,18 @@ const User = require("../models/users");
 
 module.exports = {
   getChatsByEmail: async (req, res) => {
+    // cerca l'utente tramite email, e popola con le chat
     const user = await User.findOne({ email: req.params.email }).populate('chats');
     return res.status(200).json(user.chats);
   },
 
   createChat: async (req, res) => {
     try {
-      const { user1Id, user2Id } = req.body; // ID dei partecipanti alla chat inviati nella richiesta
+       
 
       // Verifica se i partecipanti esistono come utenti nel database
-      const existingUser1 = await User.findById(user1Id);
-      const existingUser2 = await User.findById(user2Id);
+      const existingUser1 = await User.findById(req.body.user1Id);
+      const existingUser2 = await User.findById(req.body.user2Id);
       if (!existingUser1 || !existingUser2) {
         // Uno o entrambi i partecipanti non esistono come utenti nel database
         return res
@@ -24,9 +25,9 @@ module.exports = {
 
       // Crea una nuova chat nel database
       const chat = await Chat.create({
-        user1Id,
-        user2Id,
-        messages: [],
+        user1Id: req.body.user1Id,
+        user2Id: req.body.user2Id,
+        messages: []
       });
 
       // Aggiungi l'ID della chat al vettore 'chats' di entrambi gli utenti

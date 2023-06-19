@@ -1,5 +1,5 @@
 const User = require("../models/users");
-const brcypt = require("bcrypt");
+const bcrypt = require("bcrypt");
 const { generateJWTToken } = require("../auth/jwtTokenUtil");
 const jwtTokenUtil = require("../auth/jwtTokenUtil");
 
@@ -32,7 +32,7 @@ module.exports = {
 
         if (!user) return res.json({ msg: "Email non corretto!", status: false });
 
-        const ispassValid = await brcypt.compare(password, user.password);
+        const ispassValid = await bcrypt.compare(password, user.password);
 
         if (!ispassValid) {
             return res.status(401).json({ msg: "Password non corretto!", status: false });

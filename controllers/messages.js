@@ -29,7 +29,7 @@ module.exports = {
           return res.status(201).json(nuovoMessaggio);
         } catch (error) {
          
-          return res.status(500).json({ error: 'Si è verificato un errore durante la creazione del messaggio.' });
+          return res.status(418).json({ error: 'Non posso farti il thé.' });
         }
       }
       

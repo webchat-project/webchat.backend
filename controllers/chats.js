@@ -4,7 +4,7 @@ const User = require("../models/users");
 
 module.exports = {
   getChatsByEmail: async (req, res) => {
-    // cerca l'utente tramite email, e popola con le chat
+    // cerca l'utente tramite email, e popola con le chat che hanno lo status su true
     const user = await User.findOne({ email: req.params.email }).populate('chats', status: true);
     return res.status(200).json(user.chats);
   },
@@ -81,7 +81,7 @@ module.exports = {
     return res.status(200).json({ message: 'La chat con questo contatto è stata rimossa.' });
   } catch (error) {
     
-    return res.status(500).json({ error: 'Si è verificato un errore durante la cancellazione della chat.' });
+    return res.status(500).json({ error: 'Si è verificato un errore durante la rimozione della chat.' });
   }
   }
 };

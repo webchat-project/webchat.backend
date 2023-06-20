@@ -9,7 +9,7 @@ module.exports = {
     createUser: async (req, res) => {
         const { firstName, lastName, email, password } = req.body;
 
-        const hashedPassword = await brcypt.hash(password, 10);
+        const hashedPassword = await bcrypt.hash(password, 10);
         const user = await User.findOne({ email }); //controlla se puo trovare un user con quel email
 
         if (user) {

@@ -86,7 +86,7 @@ module.exports = {
       })
       .then(r => res.json(r.chats
         .filter(chat => chat.messages.length === 0)
-        .map(chat => res.json(userId == chat.user1Id._id ? {
+        .map(chat => (userId == chat.user1Id._id ? {
           chatId: chat._id,
           userId: chat.user2Id._id,
           firstName: chat.user2Id.firstName,

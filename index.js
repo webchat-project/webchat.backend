@@ -4,7 +4,8 @@ const app = express();
 const http = require('http');
 const cors = require('cors');
 const userRouter = require('./routes/users');
-const chatsRouter = require('./routes/chats')
+const chatsRouter = require('./routes/chats');
+const messagesRouter = require('./routes/messages')
 const { Server } = require('socket.io');
 const { verifyJWTToken } = require('./auth/jwtTokenUtil');
 require('dotenv').config();
@@ -27,12 +28,10 @@ mongoose.connect(process.env.MONGO_URL, {
 db.once("open", () => { console.log("Accesso al database effettuato..."); });
 
 
-app.get('/', (req, res) => res.send('WebChat Backend'));
-
 // Middleware di autenticazione
 app.use((req, res, next) => {
 
-  if (['/user/login', '/user/signup', '/'].includes(req.path)) {   //nell'array sono indicati i path esclusi
+  if (['/users/login', '/users/signup', '/'].includes(req.path)) {   //nell'array sono indicati i path esclusi
     return next();
   }
 
@@ -41,11 +40,17 @@ app.use((req, res, next) => {
 
 })
 
-//router per user
-app.use('/user', userRouter);
+// Home
+app.get('/', (req, res) => res.send('WebChat Backend'));
 
-// Router per le chat
+// Router per /users
+app.use('/users', userRouter);
+
+// Router per /chats
 app.use('/chats', chatsRouter)
+
+// Router per /messages
+app.use('/messages', messagesRouter)
 
 
 /*

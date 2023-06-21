@@ -8,6 +8,7 @@ const chatsRouter = require('./routes/chats')
 const { Server } = require('socket.io');
 const { verifyJWTToken } = require('./auth/jwtTokenUtil');
 require('dotenv').config();
+const PORT = 3000;
 
 
 //senza questa stringa, il metodo POST di qualsiasi controller non funziona, perché non vengono riconosciuti i JSON

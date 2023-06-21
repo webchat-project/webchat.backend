@@ -6,7 +6,7 @@ const User = require("../models/users");
 module.exports = {
   getChatsByEmail: async (req, res) => {
     // cerca l'utente tramite email, e popola con le chat che hanno lo status su true
-    const user = await User.findOne({ email: req.params.email }).populate('chats', status: true);
+    const user = await User.findOne({ email: req.params.email }).populate('chats');
     return res.status(200).json(user.chats);
   },
 
@@ -49,9 +49,26 @@ module.exports = {
     }
   },
 
+  getUserChat: (req, res) => {
+    const userId = jwtTokenUtil.extractUserIdFromJWTToken(req);
+    Chat.findById(req.params.chatId)
+      .then(
+        chat => {
+          if ((chat.user1Id && chat.user2Id) !== userId) {
+            return res.status(422).send('Non puoi accedere alla chat di qualcun altro!');
+          } else {
+            chat.populate('user1Id').populate('user2Id').populate('messages')
+              .then(c => res.json(c))
+              .catch(err => res.status(400).send({ msg: err.message }))
+          }
+        }
+      )
+      .catch(err => res.status(400).send({ msg: err.message }))
+    },
+
   getUserChats: (req, res) => {
     const userId = jwtTokenUtil.extractUserIdFromJWTToken(req);
-    User.findById(userId).populate('chats', status: true).populate('chats.user1Id').populate('chats.user2Id')
+    User.findById(userId).populate('chats').populate('chats.user1Id').populate('chats.user2Id')
       .then(user => res.json(user.chats.map((chat) => {
         return userId === chat.user1Id._id ? {
           userId: chat.user2Id._id,
@@ -73,18 +90,18 @@ module.exports = {
   deleteChat: async (req, res) => {
     try {
       const { chatId } = req.params; // ID della chat da cancellare
-  
+
       // Trova la chat nel database
       const chat = await Chat.findById(chatId);
       if (!chat) {
         return res.status(404).json({ error: 'Chat non trovata.' });
       }
       chat.status = false;
-    await chat.save();
-    return res.status(200).json({ message: 'La chat con questo contatto è stata rimossa.' });
-  } catch (error) {
-    
-    return res.status(500).json({ error: 'Si è verificato un errore durante la rimozione della chat.' });
-  }
+      await chat.save();
+      return res.status(200).json({ message: 'La chat con questo contatto è stata rimossa.' });
+    } catch (error) {
+
+      return res.status(500).json({ error: 'Si è verificato un errore durante la rimozione della chat.' });
+    }
   }
 };

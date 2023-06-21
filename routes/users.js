@@ -10,7 +10,7 @@ router.post('/signup', userController.createUser);
 router.post('/login', userController.login);
 
 ///http://localhost:5000/user
-router.get('/', userController.getAllUsers);
+router.get('/list', userController.getAllUsers);
 //router.get('/:phoneNumber', userController.getUserByPhoneNumber);
 
 // /user/profile get del profilo con nome cognome email immagine

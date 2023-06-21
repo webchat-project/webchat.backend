@@ -96,9 +96,8 @@ module.exports = {
       if (!chat) {
         return res.status(404).json({ error: 'Chat non trovata.' });
       }
-      chat.status = false;
-      await chat.save();
-      return res.status(200).json({ message: 'La chat con questo contatto è stata rimossa.' });
+      await Chat.findByIdAndRemove(chat)
+      return res.status(200).json({ message: 'La chat è stata rimossa con successo.' });
     } catch (error) {
 
       return res.status(500).json({ error: 'Si è verificato un errore durante la rimozione della chat.' });

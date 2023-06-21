@@ -1,5 +1,6 @@
 const User = require("../models/users");
 const bcrypt = require("bcrypt");
+const Chat = require("../models/chats")
 const { generateJWTToken } = require("../auth/jwtTokenUtil");
 const jwtTokenUtil = require("../auth/jwtTokenUtil");
 
@@ -80,8 +81,30 @@ module.exports = {
                     {
                         contacts: contactsList
                     }
-                    )})
+            )})
             .catch(err => res.send(400, {msg: err, status: false}));
+    },
+
+    removeContact: async (req, res) => {
+        // cerco l'utente che vuole eliminare un contatto
+        const primaryUser = await User.findOne(req.body.userId);
+        // eseguo un filter sulla lista di contatti dell'utente
+        primaryUser.contacts = primaryUser.contacts.filter((contact) => contact.toString() !== req.body.contactId);
+
+        // salvo la nuova lista
+        await primaryUser.save();
+
+        // ora elimino il primo utente dalla lista di contatti del secondo utente
+        const secondaryUser = await User.findOne(req.body.contactId);
+        secondaryUser.contacts = secondaryUser.contacts.filter((contact) => contact.toString() !== req.body.userId);
+        await secondaryUser.save();
+        //ora cancello la chat tra i due utenti dal database
+        const chat = await Chat.findOne(
+            user1Id = req.body.userId,
+            user2Id = req.body.contactId
+        )
+         await Chat.findByIdAndDelete(chat);
+        return res.status(200).json({message: `il contatto ${req.body.contactId} è stato rimosso dalla lista amici.`});
     },
 
     getRequests: (req, res) => {

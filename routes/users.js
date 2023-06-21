@@ -25,7 +25,8 @@ router.get('/requests/list', userController.getRequests)
 // invia richiesta e accetta richiesta
 router.post('/requests', userController.postRequest)
 
-
+// cancella un utente dalla lista dei propri contatti, e la relativa chat
+router.delete('/contacts/list/removeContact', userController.removeContact)
 ///http://localhost:5000/user/:username
 //router.get('/:username', userController.getUserByUsername);
 

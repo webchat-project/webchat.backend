@@ -6,7 +6,7 @@ const cors = require('cors');
 const userRouter = require('./routes/users');
 const chatsRouter = require('./routes/chats')
 const { Server } = require('socket.io');
-const { authenticator, verifyJWTToken } = require('./auth/jwtTokenUtil');
+const { verifyJWTToken } = require('./auth/jwtTokenUtil');
 require('dotenv').config();
 
 

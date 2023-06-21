@@ -17,15 +17,18 @@ module.exports = {
 
     verifyJWTToken(req, res, next) {
         if (!req.headers.authorization || !req.headers.authorization.startsWith('Bearer ')) {
-            res.send(401, { msg: 'Not authenticated!', status: false })
+            return res.status(401).send({ msg: 'Not authenticated!', status: false })
+        } else {
+            const jwtToken = req.headers.authorization.slice(7);
+            jsonwebtoken.verify(jwtToken, process.env.PRIVATE_KEY, (err, decode) => {
+                if (err) {
+                    return res.status(401).send({ msg: err.message, status: false })
+                } else {
+                    next();
+                }
+            })
+
         }
-        const jwtToken = req.headers.authorization.slice(7);
-        jsonwebtoken.verify(jwtToken, process.env.PRIVATE_KEY, (err, decode) => {
-            if (err) {
-                res.send(401, { msg: err.message, status: false })
-            }
-        })
-        next();
     },
 
     extractUserIdFromJWTToken(req) {

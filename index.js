@@ -31,7 +31,7 @@ db.once("open", () => { console.log("Accesso al database effettuato..."); });
 // Middleware di autenticazione
 app.use((req, res, next) => {
 
-  if (['/user/login', '/user/signup', '/'].includes(req.path)) {   //nell'array sono indicati i path esclusi
+  if (['/users/login', '/users/signup', '/'].includes(req.path)) {   //nell'array sono indicati i path esclusi
     return next();
   }
 

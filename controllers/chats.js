@@ -84,24 +84,27 @@ module.exports = {
         path: 'chats',
         populate: [{ path: 'user1Id' }, { path: 'user2Id' }]
       })
-      .then(r => res.json(r.chats
-        .filter(chat => chat.messages.length === 0)
-        .map(chat => (userId == chat.user1Id._id ? {
-          chatId: chat._id,
-          userId: chat.user2Id._id,
-          firstName: chat.user2Id.firstName,
-          lastName: chat.user2Id.lastName,
-          image: chat.user2Id.image,
-          lastMessage: chat.messages[chat.messages.length - 1]
-        } : {
-          chatId: chat._id,
-          userId: chat.user1Id._id,
-          firstName: chat.user1Id.firstName,
-          lastName: chat.user1Id.lastName,
-          image: chat.user1Id.image,
-          lastMessage: chat.messages[chat.messages.length - 1]
-        })
-        )))
+      .then(r => res.json(
+        {
+          data: r.chats
+            .filter(chat => chat.messages.length === 0)
+            .map(chat => (userId == chat.user1Id._id ? {
+              chatId: chat._id,
+              userId: chat.user2Id._id,
+              firstName: chat.user2Id.firstName,
+              lastName: chat.user2Id.lastName,
+              image: chat.user2Id.image,
+              lastMessage: chat.messages[chat.messages.length - 1]
+            } : {
+              chatId: chat._id,
+              userId: chat.user1Id._id,
+              firstName: chat.user1Id.firstName,
+              lastName: chat.user1Id.lastName,
+              image: chat.user1Id.image,
+              lastMessage: chat.messages[chat.messages.length - 1]
+            }))
+        }
+      ))
   },
 
   deleteChat: async (req, res) => {

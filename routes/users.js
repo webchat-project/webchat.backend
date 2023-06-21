@@ -1,7 +1,6 @@
 const express = require('express');
 const router = express.Router();
 const userController = require('../controllers/users');
-//const {getAllUsers, getUserByUsername,createUser} = require('../controllers/users');
 
 
 
@@ -13,13 +12,13 @@ router.post('/login', userController.login);
 router.get('/list', userController.getAllUsers);
 //router.get('/:phoneNumber', userController.getUserByPhoneNumber);
 
-// /user/profile get del profilo con nome cognome email immagine
+// /users/profile get del profilo con nome cognome email immagine
 router.get('/profile', userController.getProfile);
 
-// /user/contacts/list get lista contatti (id, immagine, nome, cognome)
+// /users/contacts/list get lista contatti (id, immagine, nome, cognome)
 router.get('/contacts/list', userController.getContactsList)
 
-// /user/requests get richieste dell'utente e tipo (ricevuta/inviata) 
+// /users/requests get richieste dell'utente e tipo (ricevuta/inviata) 
 router.get('/requests/list', userController.getRequests)
 
 // invia richiesta e accetta richiesta

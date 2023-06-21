@@ -1,3 +1,4 @@
+const jwtTokenUtil = require("../auth/jwtTokenUtil");
 const Chat = require("../models/chats");
 const User = require("../models/users");
 
@@ -11,12 +12,10 @@ module.exports = {
 
   createChat: async (req, res) => {
     try {
-       
-
       // Verifica se i partecipanti esistono come utenti nel database
-      const existingUser1 = await User.findById(req.body.user1Id);
-      const existingUser2 = await User.findById(req.body.user2Id);
-      if (!existingUser1 || !existingUser2) {
+      const user1 = await User.findById(jwtTokenUtil.extractUserIdFromJWTToken(req));
+      const user2 = await User.findById(req.body.user2Id);
+      if (!user2) {
         // Uno o entrambi i partecipanti non esistono come utenti nel database
         return res
           .status(404)
@@ -25,35 +24,35 @@ module.exports = {
 
       // Crea una nuova chat nel database
       const chat = await Chat.create({
-        user1Id: req.body.user1Id,
-        user2Id: req.body.user2Id,
+        user1Id: user1._id,
+        user2Id: user2._id,
         messages: []
       });
 
       // Aggiungi l'ID della chat al vettore 'chats' di entrambi gli utenti
-      existingUser1.chats.push(chat._id);
-      existingUser2.chats.push(chat._id);
+      user1.chats.push(chat);
+      user2.chats.push(chat);
 
       // Salva le modifiche degli utenti nel database
-      await existingUser1.save();
-      await existingUser2.save();
+      await user1.save();
+      await user2.save();
 
       // Restituisci la chat appena creata come risposta
       return res.status(201).json(chat);
     } catch (error) {
       // Gestisci gli errori
       return res
-        .status(500)
+        .status(400)
         .json({
-          error: "Si è verificato un errore durante la creazione della chat.",
+          error: "Si è verificato un errore durante la creazione della chat." + error.message,
         });
     }
   },
 
-  getUserChats: async (req, res) => {
+  getUserChats: (req, res) => {
     const userId = jwtTokenUtil.extractUserIdFromJWTToken(req);
     User.findById(userId).populate('chats', status: true).populate('chats.user1Id').populate('chats.user2Id')
-      .then(user => user.chats.map((chat, index, chats) => {
+      .then(user => res.json(user.chats.map((chat) => {
         return userId === chat.user1Id._id ? {
           userId: chat.user2Id._id,
           firstName: chat.user2Id.firstName,
@@ -61,9 +60,13 @@ module.exports = {
           image: chat.user2Id.image,
           lastMessage: chat.messages[chat.messages.length - 1]
         } : {
-          //da finire
+          userId: chat.user1Id._id,
+          firstName: chat.user1Id.firstName,
+          lastName: chat.user1Id.lastName,
+          image: chat.user1Id.image,
+          lastMessage: chat.messages[chat.messages.length - 1]
         }
-      }))
+      })))
 
   },
 

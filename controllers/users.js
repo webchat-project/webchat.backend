@@ -44,7 +44,9 @@ module.exports = {
     },
 
     getAllUsers: (req, res) => {
-        User.find().then((r) => res.json(r));
+        User.find()
+        .then((r) => res.json(r))
+        .catch(err=> res.status(400).send({msg: err.message, status: false}));
     },
 
     getUserByUsername: (req, res) => {

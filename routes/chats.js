@@ -8,10 +8,9 @@ router.post('/', chatController.createChat);
 // /chats/list get lista delle chat dell'utente (id, nome, cognome, immagine(possibilmente thumbnail), ultimo messaggio)
 router.get('/list', chatController.getUserChats);
 
-
-
 // /chats/:chatId get lista messaggi (magari anche con info contatto(immagine originale))
 router.get('/:chatId', chatController.getUserChat)
+
 router.delete('/:chatId', chatController.deleteChat)
 
 

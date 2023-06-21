@@ -1,6 +1,7 @@
 const jwtTokenUtil = require("../auth/jwtTokenUtil");
 const Chat = require("../models/chats");
 const User = require("../models/users");
+const Messages = require("../models/messages")
 
 
 module.exports = {
@@ -54,37 +55,53 @@ module.exports = {
     Chat.findById(req.params.chatId)
       .then(
         chat => {
-          if ((chat.user1Id && chat.user2Id) !== userId) {
+          if (!((chat.user1Id || chat.user2Id) == userId)) {
             return res.status(422).send('Non puoi accedere alla chat di qualcun altro!');
           } else {
-            chat.populate('user1Id').populate('user2Id').populate('messages')
-              .then(c => res.json(c))
+            chat.populate([{ path: 'user1Id' }, { path: 'user2Id' }, { path: 'messages', model: 'Messages' }])
+              .then(c => {
+                const otherUser = (userId == c.user1Id ? c.user2Id : c.user1Id);
+                return res.json(
+                  {
+                    firstName: otherUser.firstName,
+                    lastName: otherUser.lastName,
+                    image: otherUser.image,
+                    messages: c.messages
+                  }
+                )
+              })
               .catch(err => res.status(400).send({ msg: err.message }))
           }
         }
       )
       .catch(err => res.status(400).send({ msg: err.message }))
-    },
+  },
 
   getUserChats: (req, res) => {
     const userId = jwtTokenUtil.extractUserIdFromJWTToken(req);
-    User.findById(userId).populate('chats').populate('chats.user1Id').populate('chats.user2Id')
-      .then(user => res.json(user.chats.map((chat) => {
-        return userId === chat.user1Id._id ? {
+    User.findById(userId)
+      .populate({
+        path: 'chats',
+        populate: [{ path: 'user1Id' }, { path: 'user2Id' }]
+      })
+      .then(r => res.json(r.chats
+        .filter(chat => chat.messages.length === 0)
+        .map(chat => res.json(userId == chat.user1Id._id ? {
+          chatId: chat._id,
           userId: chat.user2Id._id,
           firstName: chat.user2Id.firstName,
           lastName: chat.user2Id.lastName,
           image: chat.user2Id.image,
           lastMessage: chat.messages[chat.messages.length - 1]
         } : {
+          chatId: chat._id,
           userId: chat.user1Id._id,
           firstName: chat.user1Id.firstName,
           lastName: chat.user1Id.lastName,
           image: chat.user1Id.image,
           lastMessage: chat.messages[chat.messages.length - 1]
-        }
-      })))
-
+        })
+        )))
   },
 
   deleteChat: async (req, res) => {

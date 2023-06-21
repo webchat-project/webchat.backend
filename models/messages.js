@@ -1,5 +1,4 @@
 const mongoose = require('mongoose');
-const AutoIncrement = require('mongoose-sequence')(mongoose);
 
 
 
@@ -8,8 +7,5 @@ const messageSchema = mongoose.Schema({
     idSender: { type: mongoose.Schema.Types.ObjectId, ref: "Users" },
     idChat: { type: mongoose.Schema.Types.ObjectId, ref: "Chats" }
 });
-
-
-messageSchema.plugin(AutoIncrement, { inc_field: 'id' });
 
 module.exports = mongoose.model("Messages", messageSchema);

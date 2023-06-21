@@ -46,8 +46,17 @@ module.exports = {
 
     getAllUsers: (req, res) => {
         User.find()
-        .then((r) => res.json(r))
-        .catch(err=> res.status(400).send({msg: err.message, status: false}));
+            .then(user => res.json(
+                user.map(u => {
+                    return {
+                        userId: u._id,
+                        firstName: u.firstName,
+                        lastName: u.lastName,
+                        image: u.image
+                    }
+                })
+            ))
+            .catch(err => res.status(400).send({ msg: err.message, status: false }));
     },
 
     getUserByUsername: (req, res) => {
@@ -69,20 +78,21 @@ module.exports = {
         const userId = jwtTokenUtil.extractUserIdFromJWTToken(req);
         User.findOne({ _id: userId })
             .then((user) => User.populate(user, "contacts"))
-            .then( u => {
+            .then(u => {
                 contactsList = []
-                u.contacts.map( el => contactsList.push({
+                u.contacts.map(el => contactsList.push({
                     id: el._id,
                     firstName: el.firstName,
                     lastName: el.lastName,
-                    image: el.image 
+                    image: el.image
                 }))
                 return res.json(
                     {
                         contacts: contactsList
                     }
-            )})
-            .catch(err => res.send(400, {msg: err, status: false}));
+                )
+            })
+            .catch(err => res.send(400, { msg: err, status: false }));
     },
 
     removeContact: async (req, res) => {
@@ -103,8 +113,8 @@ module.exports = {
             user1Id = req.body.userId,
             user2Id = req.body.contactId
         )
-         await Chat.findByIdAndDelete(chat);
-        return res.status(200).json({message: `il contatto ${req.body.contactId} è stato rimosso dalla lista amici.`});
+        await Chat.findByIdAndDelete(chat);
+        return res.status(200).json({ message: `il contatto ${req.body.contactId} è stato rimosso dalla lista amici.` });
     },
 
     getRequests: (req, res) => {

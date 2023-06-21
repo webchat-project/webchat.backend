@@ -6,9 +6,11 @@ const chatController = require('../controllers/chats');
 router.post('/', chatController.createChat);
 
 // /chats/list get lista delle chat dell'utente (id, nome, cognome, immagine(possibilmente thumbnail), ultimo messaggio)
-router.get('/chats/list', chatController.getUserChats);
+router.get('/list', chatController.getUserChats);
 
-router.put('/chats/:chatID', chatController.deleteChat)
+router.put('/:chatID', chatController.deleteChat)
+
 // /chats/:chatId get lista messaggi (magari anche con info contatto(immagine originale))
+router.get('/:chatId', chatController.getUserChat)
 
 module.exports = router;

@@ -31,8 +31,8 @@ module.exports = {
       });
 
       // Aggiungi l'ID della chat al vettore 'chats' di entrambi gli utenti
-      user1.chats.push(chat);
-      user2.chats.push(chat);
+      user1.chats.push(chat._id);
+      user2.chats.push(chat._id);
 
       // Salva le modifiche degli utenti nel database
       await user1.save();

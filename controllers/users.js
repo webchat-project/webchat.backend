@@ -77,23 +77,31 @@ module.exports = {
 
     getContactsList: (req, res) => {
         const userId = jwtTokenUtil.extractUserIdFromJWTToken(req);
-        User.findOne({ _id: userId })
-            .then((user) => User.populate(user, "contacts"))
-            .then(u => {
-                contactsList = []
-                u.contacts.map(el => contactsList.push({
-                    id: el._id,
-                    firstName: el.firstName,
-                    lastName: el.lastName,
-                    image: el.image
-                }))
-                return res.json(
-                    {
-                        contacts: contactsList
-                    }
-                )
+        User.findById(userId)
+            .populate({
+                path: 'chats',
+                populate: [{ path: 'user1Id' }, { path: 'user2Id' }]
             })
-            .catch(err => res.send(400, { msg: err, status: false }));
+            .then(user => res.json(
+                {
+                    data: user.chats
+                        .map(chat => (userId == chat.user1Id._id ?
+                            {
+                                chatId: chat._id,
+                                userId: chat.user2Id._id,
+                                firstName: chat.user2Id.firstName,
+                                lastName: chat.user2Id.lastName,
+                                image: chat.user2Id.image,
+                            } : {
+                                chatId: chat._id,
+                                userId: chat.user1Id._id,
+                                firstName: chat.user1Id.firstName,
+                                lastName: chat.user1Id.lastName,
+                                image: chat.user1Id.image,
+                            }))
+                }
+            ))
+            .catch(err=> res.status(400).json({error: err.message}))
     },
 
     removeContact: async (req, res) => {
@@ -153,6 +161,22 @@ module.exports = {
                 user2.requests.sent = user2.requests.sent.filter(el => el !== user1Id)
                 user2.contacts.push(user1Id)
                 await User.findByIdAndUpdate(user2Id, { requests: user2.requests, contacts: user2.contacts })
+                // Viene creata la chat fra i 2 contatti
+                // Crea una nuova chat nel database
+                const chat = await Chat.create({
+                    user1Id: user1._id,
+                    user2Id: user2._id,
+                    messages: []
+                });
+
+                // Aggiungi l'ID della chat al vettore 'chats' di entrambi gli utenti
+                user1.chats.push(chat._id);
+                user2.chats.push(chat._id);
+
+                // Salva le modifiche degli utenti nel database
+                await user1.save();
+                await user2.save();
+
                 res.send(`Request accepted! Now you and ${user2.firstName} ${user2.lastName} are friends!`)
                 break;
             default:

@@ -1,3 +1,4 @@
+const Chat = require('../models/chats')
 const Messages = require('../models/messages')
 const jwtTokenUtil = require('../auth/jwtTokenUtil')
 
@@ -16,7 +17,7 @@ module.exports = {
       const nuovoMessaggio = await Messages.create({
         description: req.body.description,
         idSender: senderId,
-        idChat: req.body.chatId
+        chatId: req.body.chatId
       });
 
       // Aggiungi il messaggio alla chat
@@ -26,7 +27,7 @@ module.exports = {
       await existingChat.save();
 
       // Restituisci il messaggio appena creato come risposta
-      return res.status(201).json(nuovoMessaggio);
+      return res.status(201).json({data: "Messaggio inviato correttamente"});
     } catch (error) {
       return res.status(418).json({ error: 'Non posso farti il thé.' });
     }

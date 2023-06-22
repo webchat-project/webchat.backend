@@ -5,106 +5,66 @@ const Messages = require("../models/messages")
 
 
 module.exports = {
-  getChatsByEmail: async (req, res) => {
-    // cerca l'utente tramite email, e popola con le chat che hanno lo status su true
-    const user = await User.findOne({ email: req.params.email }).populate('chats');
-    return res.status(200).json(user.chats);
-  },
 
-  createChat: async (req, res) => {
-    try {
-      // Verifica se i partecipanti esistono come utenti nel database
-      const user1 = await User.findById(jwtTokenUtil.extractUserIdFromJWTToken(req));
-      const user2 = await User.findById(req.body.user2Id);
-      if (!user2) {
-        // Uno o entrambi i partecipanti non esistono come utenti nel database
-        return res
-          .status(404)
-          .json({ error: "Alcuni partecipanti non esistono." });
-      }
+  // get di una singola chat, con nome, cognome e immagine dell'altro utente e lista dei messaggi
+  getUserChat: async (req, res) => {
 
-      // Crea una nuova chat nel database
-      const chat = await Chat.create({
-        user1Id: user1._id,
-        user2Id: user2._id,
-        messages: []
-      });
-
-      // Aggiungi l'ID della chat al vettore 'chats' di entrambi gli utenti
-      user1.chats.push(chat._id);
-      user2.chats.push(chat._id);
-
-      // Salva le modifiche degli utenti nel database
-      await user1.save();
-      await user2.save();
-
-      // Restituisci la chat appena creata come risposta
-      return res.status(201).json(chat);
-    } catch (error) {
-      // Gestisci gli errori
-      return res
-        .status(400)
-        .json({
-          error: "Si è verificato un errore durante la creazione della chat." + error.message,
-        });
-    }
-  },
-
-  getUserChat: (req, res) => {
-    const userId = jwtTokenUtil.extractUserIdFromJWTToken(req);
+    // Trovo la chat con id specificato nell'url
     Chat.findById(req.params.chatId)
       .then(
-        chat => {
-          if (!((chat.user1Id || chat.user2Id) == userId)) {
-            return res.status(422).send('Non puoi accedere alla chat di qualcun altro!');
-          } else {
-            chat.populate([{ path: 'user1Id' }, { path: 'user2Id' }, { path: 'messages', model: 'Messages' }])
-              .then(c => {
-                const otherUser = (userId == c.user1Id ? c.user2Id : c.user1Id);
+        async chat => {
+          chat.populate([{ path: 'user1Id' }, { path: 'user2Id' }, { path: 'messages', model: 'Messages' }])
+            .then(async c => {
+              // user1 dal token
+              const user1 = await User.findById(jwtTokenUtil.extractUserIdFromJWTToken(req));
+              if (chat.user1Id.equals(user1) || chat.user2Id.equals(user1)) {
+                const otherUser = (c.user1Id.equals(user1) ? c.user2Id : c.user1Id);
                 return res.json(
                   {
+                    chatId: c._id,
                     firstName: otherUser.firstName,
                     lastName: otherUser.lastName,
                     image: otherUser.image,
                     messages: c.messages
                   }
                 )
-              })
-              .catch(err => res.status(400).send({ msg: err.message }))
-          }
+              } else {
+                return res.status(422).send({ msg: "Non puoi leggere chat altrui!" })
+              }
+            })
+            .catch(err => res.status(400).send({ msg: err.message }))
         }
       )
       .catch(err => res.status(400).send({ msg: err.message }))
+
   },
 
-  getUserChats: (req, res) => {
+  // get della lista delle chat con chatId, nome, cognome e immagine dell'altro utente e ultimo messaggio
+  getUserChats: async (req, res) => {
     const userId = jwtTokenUtil.extractUserIdFromJWTToken(req);
     User.findById(userId)
       .populate({
         path: 'chats',
         populate: [{ path: 'user1Id' }, { path: 'user2Id' }]
       })
-      .then(r => res.json(
+      .then(async user => res.json(
         {
-          data: r.chats
-            .filter(chat => chat.messages.length === 0)
-            .map(chat => (userId == chat.user1Id._id ? {
-              chatId: chat._id,
-              userId: chat.user2Id._id,
-              firstName: chat.user2Id.firstName,
-              lastName: chat.user2Id.lastName,
-              image: chat.user2Id.image,
-              lastMessage: chat.messages[chat.messages.length - 1]
-            } : {
-              chatId: chat._id,
-              userId: chat.user1Id._id,
-              firstName: chat.user1Id.firstName,
-              lastName: chat.user1Id.lastName,
-              image: chat.user1Id.image,
-              lastMessage: chat.messages[chat.messages.length - 1]
-            }))
-        }
-      ))
+          data: await Promise.all(user.chats
+            .filter(chat => chat.messages.length !== 0)
+            .map(async chat => {
+              const otherUser = chat.user1Id.equals(user) ? chat.user2Id : chat.user1Id;
+              const lastMessage = await Messages.findById(chat.messages[chat.messages.length - 1])
+              return {
+                chatId: chat._id,
+                userId: otherUser._id,
+                firstName: otherUser.firstName,
+                lastName: otherUser.lastName,
+                image: otherUser.image,
+                lastMessage: lastMessage.description
+              }
+            }
+            ))
+        }))
   },
 
   deleteChat: async (req, res) => {

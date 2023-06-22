@@ -71,7 +71,8 @@ module.exports = {
                 lastName: user.lastName,
                 email: user.email,
                 image: user.image
-            }));
+            }
+            ));
     },
 
     getContactsList: (req, res) => {

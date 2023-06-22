@@ -67,13 +67,12 @@ module.exports = {
         const userId = jwtTokenUtil.extractUserIdFromJWTToken(req);
         User.findOne({ _id: userId })
             .then((user) => res.json({
-                data: {
-                    firstName: user.firstName,
-                    lastName: user.lastName,
-                    email: user.email,
-                    image: user.image
-                }
-            }));
+                firstName: user.firstName,
+                lastName: user.lastName,
+                email: user.email,
+                image: user.image
+            }
+            ));
     },
 
     getContactsList: (req, res) => {

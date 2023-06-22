@@ -1,14 +1,18 @@
 const express = require('express');
 const router = express.Router();
 const userController = require('../controllers/users');
+const multer = require('multer');
+
+const multerStorage = multer.memoryStorage();
+const upload = multer({ storage: multerStorage, limits: { fileSize: 15 * 1000 * 1000, files: 1 } });
 
 
 
-//creazione del utente
-router.post('/signup', userController.createUser);
+//creazione dell'utente
+router.post('/signup', upload.single('image'), userController.createUser);
 router.post('/login', userController.login);
 
-///http://localhost:5000/user
+// /users/list
 router.get('/list', userController.getAllUsers);
 //router.get('/:phoneNumber', userController.getUserByPhoneNumber);
 

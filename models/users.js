@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
-const Chat = require('./chats');
-
+const Chats = require('./chats');
+const Images = require('./images')
 
 const userSchema = mongoose.Schema({
 
@@ -25,16 +25,14 @@ const userSchema = mongoose.Schema({
         required: true,
         min: 8
     },
-    image: {
-        type: String,
-        default: ''
-    },
+    image: { type: mongoose.Schema.ObjectId, ref: "Images" },
+    thumbnail: { type: mongoose.Schema.ObjectId, ref: "Images" },
     theme: {
         type: String,
         default: 'light'
     },
     chats: [{ type: mongoose.Schema.Types.ObjectId, ref: "Chats" }],
-    contacts: [{ type: mongoose.Schema.Types.ObjectId, ref: "Users"}],
+    contacts: [{ type: mongoose.Schema.Types.ObjectId, ref: "Users" }],
     requests: {
         type: mongoose.Schema.Types.Mixed,
         default: {

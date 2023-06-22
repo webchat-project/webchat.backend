@@ -51,28 +51,17 @@ module.exports = {
         {
           data: user.chats
             .filter(chat => chat.messages.length !== 0)
-            .map(chat => (userId == chat.user1Id._id ? {
-              chatId: chat._id,
-              userId: chat.user2Id._id,
-              firstName: chat.user2Id.firstName,
-              lastName: chat.user2Id.lastName,
-              image: chat.user2Id.image,
-              lastMessage: chat.messages[chat.messages.length - 1]
-            } : {
-              chatId: chat._id,
-              userId: chat.user1Id._id,
-              firstName: chat.user1Id.firstName,
-              lastName: chat.user1Id.lastName,
-              image: chat.user1Id.image,
-              lastMessage: chat.messages[chat.messages.length - 1]
-            }))
-            .map(r => {
-              Messages.findById(r.lastMessage)
-                .then(m => {
-                  r.lastMessage = m.description;
-                  return r;
-                })
-            })
+            .map(chat => {
+              const otherUser = chat.user1Id.equals(user) ? chat.user2Id : chat.user1Id;
+              return {
+                chatId: chat._id,
+                userId: otherUser._id,
+                firstName: otherUser.firstName,
+                lastName: otherUser.lastName,
+                image: otherUser.image,
+                lastMessage: chat.messages[chat.messages.length - 1]
+              }})
+            
         }
       ))
   },

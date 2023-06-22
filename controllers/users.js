@@ -3,27 +3,34 @@ const bcrypt = require("bcrypt");
 const Chat = require("../models/chats")
 const { generateJWTToken } = require("../auth/jwtTokenUtil");
 const jwtTokenUtil = require("../auth/jwtTokenUtil");
+const imagesUtils = require('../utils/imagesUtils')
 
 module.exports = {
 
-    //middleware che crea un nuovo utente se non esiste gia
+    //middleware che crea un nuovo utente se non esiste già
     createUser: async (req, res) => {
         const { firstName, lastName, email, password } = req.body;
 
         const hashedPassword = await bcrypt.hash(password, 10);
-        const user = await User.findOne({ email }); //controlla se puo trovare un user con quel email
+        const user = await User.findOne({ email }); //controlla se può trovare uno user con quell'email
 
         if (user) {
-            return res.status(400).json({ msg: "Email già usato!", status: false });
+            return res.status(400).json({ msg: "Email già esistente!", status: false });
         } else {
+
+            [image, thumbnail] = await imagesUtils.generateImages(req.file)
+
             User.create({
                 firstName: firstName,
                 lastName: lastName,
                 email: email,
                 password: hashedPassword,
-            }).then(() =>
-                res.status(201).send({ msg: `Utente con email ${email} creato.`, status: true })
-            );
+                image: image,
+                thumbnail: thumbnail
+            })
+                .then(() =>
+                    res.status(201).send({ msg: `Utente con email ${email} creato.`, status: true })
+                );
         }
     },
 
@@ -45,32 +52,28 @@ module.exports = {
     },
 
     getAllUsers: (req, res) => {
-        User.find()
+        User.find().populate('thumbnail')
             .then(user => res.json(
                 user.map(u => {
                     return {
                         userId: u._id,
                         firstName: u.firstName,
                         lastName: u.lastName,
-                        image: u.image
+                        thumbnail: u.thumbnail
                     }
                 })
             ))
             .catch(err => res.status(400).send({ msg: err.message, status: false }));
     },
 
-    getUserByUsername: (req, res) => {
-        User.findOne({ username: req.params.username }).then((r) => res.json(r));
-    },
-
     getProfile: (req, res) => {
         const userId = jwtTokenUtil.extractUserIdFromJWTToken(req);
-        User.findOne({ _id: userId })
+        User.findOne({ _id: userId }).populate('thumbnail')
             .then((user) => res.json({
                 firstName: user.firstName,
                 lastName: user.lastName,
                 email: user.email,
-                image: user.image
+                image: user.thumbnail
             }
             ));
     },
@@ -80,7 +83,16 @@ module.exports = {
         User.findById(userId)
             .populate({
                 path: 'chats',
-                populate: [{ path: 'user1Id' }, { path: 'user2Id' }]
+                populate: [
+                    {
+                        path: 'user1Id',
+                        populate: { path: 'thumbnail' }
+                    },
+                    {
+                        path: 'user2Id',
+                        populate: { path: 'thumbnail' }
+                    }
+                ]
             })
             .then(user => res.json(
                 {
@@ -91,17 +103,17 @@ module.exports = {
                                 userId: chat.user2Id._id,
                                 firstName: chat.user2Id.firstName,
                                 lastName: chat.user2Id.lastName,
-                                image: chat.user2Id.image,
+                                image: chat.user2Id.thumbnail,
                             } : {
                                 chatId: chat._id,
                                 userId: chat.user1Id._id,
                                 firstName: chat.user1Id.firstName,
                                 lastName: chat.user1Id.lastName,
-                                image: chat.user1Id.image,
+                                image: chat.user1Id.thumbnail,
                             }))
                 }
             ))
-            .catch(err=> res.status(400).json({error: err.message}))
+            .catch(err => res.status(400).json({ error: err.message }))
     },
 
     removeContact: async (req, res) => {

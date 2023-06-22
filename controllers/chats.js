@@ -13,7 +13,21 @@ module.exports = {
     Chat.findById(req.params.chatId)
       .then(
         async chat => {
-          chat.populate([{ path: 'user1Id' }, { path: 'user2Id' }, { path: 'messages', model: 'Messages' }])
+          chat.populate(
+            [
+              {
+                path: 'user1Id',
+                populate: { path: 'thumbnail' }
+              },
+              {
+                path: 'user2Id',
+                populate: { path: 'thumbnail' }
+              },
+              {
+                path: 'messages',
+                model: 'Messages'
+              }]
+          )
             .then(async c => {
               // user1 dal token
               const user1 = await User.findById(jwtTokenUtil.extractUserIdFromJWTToken(req));
@@ -24,7 +38,7 @@ module.exports = {
                     chatId: c._id,
                     firstName: otherUser.firstName,
                     lastName: otherUser.lastName,
-                    image: otherUser.image,
+                    image: otherUser.thumbnail,
                     messages: c.messages
                   }
                 )
@@ -45,7 +59,16 @@ module.exports = {
     User.findById(userId)
       .populate({
         path: 'chats',
-        populate: [{ path: 'user1Id' }, { path: 'user2Id' }]
+        populate: [
+          {
+            path: 'user1Id',
+            populate: { path: 'thumbnail' }
+          },
+          {
+            path: 'user2Id',
+            populate: { path: 'thumbnail' }
+          }
+        ]
       })
       .then(async user => res.json(
         {
@@ -59,7 +82,7 @@ module.exports = {
                 userId: otherUser._id,
                 firstName: otherUser.firstName,
                 lastName: otherUser.lastName,
-                image: otherUser.image,
+                image: otherUser.thumbnail,
                 lastMessage: lastMessage.description
               }
             }

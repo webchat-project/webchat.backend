@@ -40,30 +40,31 @@ module.exports = {
   },
 
   // get della lista delle chat con chatId, nome, cognome e immagine dell'altro utente e ultimo messaggio
-  getUserChats: (req, res) => {
+  getUserChats: async (req, res) => {
     const userId = jwtTokenUtil.extractUserIdFromJWTToken(req);
     User.findById(userId)
       .populate({
         path: 'chats',
         populate: [{ path: 'user1Id' }, { path: 'user2Id' }]
       })
-      .then(user => res.json(
+      .then(async user => res.json(
         {
-          data: user.chats
+          data: await Promise.all(user.chats
             .filter(chat => chat.messages.length !== 0)
-            .map(chat => {
+            .map(async chat => {
               const otherUser = chat.user1Id.equals(user) ? chat.user2Id : chat.user1Id;
+              const lastMessage = await Messages.findById(chat.messages[chat.messages.length - 1])
               return {
                 chatId: chat._id,
                 userId: otherUser._id,
                 firstName: otherUser.firstName,
                 lastName: otherUser.lastName,
                 image: otherUser.image,
-                lastMessage: chat.messages[chat.messages.length - 1]
-              }})
-            
-        }
-      ))
+                lastMessage: lastMessage.description
+              }
+            }
+            ))
+        }))
   },
 
   deleteChat: async (req, res) => {

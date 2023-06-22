@@ -27,7 +27,7 @@ module.exports = {
       await existingChat.save();
 
       // Restituisci il messaggio appena creato come risposta
-      return res.status(201).json({data: "Messaggio inviato correttamente!"});
+      return res.status(201).json({data: "Messaggio inviato correttamente"});
     } catch (error) {
       return res.status(418).json({ error: 'Non posso farti il thé.' });
     }

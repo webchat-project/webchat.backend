@@ -59,7 +59,7 @@ module.exports = {
                         userId: u._id,
                         firstName: u.firstName,
                         lastName: u.lastName,
-                        thumbnail: u.thumbnail
+                        image: u.thumbnail
                     }
                 })
             ))
@@ -68,12 +68,12 @@ module.exports = {
 
     getProfile: (req, res) => {
         const userId = jwtTokenUtil.extractUserIdFromJWTToken(req);
-        User.findOne({ _id: userId }).populate('thumbnail')
+        User.findOne({ _id: userId }).populate('image')
             .then((user) => res.json({
                 firstName: user.firstName,
                 lastName: user.lastName,
                 email: user.email,
-                image: user.thumbnail
+                image: user.image
             }
             ));
     },

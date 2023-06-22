@@ -5,7 +5,9 @@ module.exports = {
 
     generateImages: async (file) => {
 
-        const image = await Images.create({ data: new Buffer.from(file.buffer, 'base64'), contentType: file.mimetype })
+        const imageFile = await sharp(file.buffer).resize(1000,1000).toBuffer();
+
+        const image = await Images.create({ data: imageFile, contentType: file.mimetype })
 
         const thumbnailFile = await sharp(file.buffer).resize(300, 300).toBuffer();
 

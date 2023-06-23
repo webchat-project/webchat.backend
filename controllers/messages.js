@@ -21,7 +21,7 @@ module.exports = {
       });
 
       // Aggiungi il messaggio alla chat
-      existingChat.messages.push(nuovoMessaggio);
+      existingChat.messages.unshift(nuovoMessaggio);
 
       // Salva le modifiche della chat nel database
       await existingChat.save();

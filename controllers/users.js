@@ -3,7 +3,8 @@ const bcrypt = require("bcrypt");
 const Chat = require("../models/chats")
 const { generateJWTToken } = require("../auth/jwtTokenUtil");
 const jwtTokenUtil = require("../auth/jwtTokenUtil");
-const imagesUtils = require('../utils/imagesUtils')
+const imagesUtils = require('../utils/imagesUtils');
+const BaseResponse = require("../utils/BaseResponse");
 
 module.exports = {
 
@@ -38,16 +39,16 @@ module.exports = {
         const { email, password } = req.body;
         const user = await User.findOne({ email }); //controlla se puo trovare un user con quel email
 
-        if (!user) return res.json({ msg: "Email non corretto!", status: false });
+        if (!user) return res.status(401).json(new BaseResponse(null, 'Email non corretta!'));
 
         const ispassValid = await bcrypt.compare(password, user.password);
 
         if (!ispassValid) {
-            return res.status(401).json({ msg: "Password non corretto!", status: false });
+            return res.status(401).json(new BaseResponse(null, 'Password errata!'));
         } else {
             const jwtToken = generateJWTToken(user);
 
-            return res.status(200).json({ msg: `Utente con email ${email} trovato.`, status: true, jwtToken: jwtToken, });
+            return res.status(200).json(new BaseResponse({ jwtToken }, null));
         }
     },
 
@@ -63,19 +64,20 @@ module.exports = {
                     }
                 })
             ))
-            .catch(err => res.status(400).send({ msg: err.message, status: false }));
+            .catch(err => res.status(400).send(new BaseResponse(null, err.message)));
     },
 
     getProfile: (req, res) => {
         const userId = jwtTokenUtil.extractUserIdFromJWTToken(req);
         User.findOne({ _id: userId }).populate('image')
-            .then((user) => res.json({
+            .then((user) => res.json(new BaseResponse({
                 firstName: user.firstName,
                 lastName: user.lastName,
                 email: user.email,
                 image: user.image
-            }
-            ));
+            }, null)
+            ))
+            .catch(err => res.status(401).json(new BaseResponse(null, err.message)));
     },
 
     getContactsList: (req, res) => {
@@ -94,26 +96,25 @@ module.exports = {
                     }
                 ]
             })
-            .then(user => res.json(
-                {
-                    data: user.chats
-                        .map(chat => (userId == chat.user1Id._id ?
-                            {
-                                chatId: chat._id,
-                                userId: chat.user2Id._id,
-                                firstName: chat.user2Id.firstName,
-                                lastName: chat.user2Id.lastName,
-                                image: chat.user2Id.thumbnail,
-                            } : {
-                                chatId: chat._id,
-                                userId: chat.user1Id._id,
-                                firstName: chat.user1Id.firstName,
-                                lastName: chat.user1Id.lastName,
-                                image: chat.user1Id.thumbnail,
-                            }))
-                }
+            .then(user => res.json(new BaseResponse(
+                user.chats
+                    .map(chat => (userId == chat.user1Id._id ?
+                        {
+                            chatId: chat._id,
+                            userId: chat.user2Id._id,
+                            firstName: chat.user2Id.firstName,
+                            lastName: chat.user2Id.lastName,
+                            image: chat.user2Id.thumbnail,
+                        } : {
+                            chatId: chat._id,
+                            userId: chat.user1Id._id,
+                            firstName: chat.user1Id.firstName,
+                            lastName: chat.user1Id.lastName,
+                            image: chat.user1Id.thumbnail,
+                        })),
+                null)
             ))
-            .catch(err => res.status(400).json({ error: err.message }))
+            .catch(err => res.status(400).json(new BaseResponse(null, err.message)))
     },
 
     removeContact: async (req, res) => {
@@ -135,15 +136,40 @@ module.exports = {
             user2Id = req.body.contactId
         )
         await Chat.findByIdAndDelete(chat);
-        return res.status(200).json({ message: `il contatto ${req.body.contactId} è stato rimosso dalla lista amici.` });
+        return res.json(new BaseResponse(`Il contatto ${req.body.contactId} è stato rimosso dalla lista amici.`, null));
     },
 
     getRequests: (req, res) => {
         const userId = jwtTokenUtil.extractUserIdFromJWTToken(req);
         User.findOne({ _id: userId })
-            .then((user) => res.json({
-                requests: user.requests
-            }));
+            .then(async user => {
+                user.requests.sent = await Promise.all(
+                    user.requests.sent.map(
+                        userId => User.findById(userId).populate('thumbnail')
+                            .then(u => {
+                                return {
+                                    userId: u._id,
+                                    firstName: u.firstName,
+                                    lastName: u.lastName,
+                                    image: u.thumbnail,
+                                }
+                            })
+                    ))
+                user.requests.received = await Promise.all(
+                    user.requests.received.map(
+                        userId => User.findById(userId).populate('thumbnail')
+                            .then(u => {
+                                return {
+                                    userId: u._id,
+                                    firstName: u.firstName,
+                                    lastName: u.lastName,
+                                    image: u.thumbnail,
+                                }
+                            })
+                    ))
+                return res.json(new BaseResponse({ requests: user.requests }, null))
+            })
+            .catch(err => res.status(400).json(new BaseResponse(null, err.message)));
     },
 
     postRequest: async (req, res) => {
@@ -155,44 +181,79 @@ module.exports = {
         const user1 = await User.findOne({ _id: user1Id })
         const user2 = await User.findOne({ _id: user2Id })
 
+        // Verifico che i 2 utenti non siano uguali
+        if (user1.equals(user2)) {
+            return res.status(422).json(new BaseResponse(null, 'Non puoi inviare una richiesta a te stesso!'))
+        }
+
+        // Verifico che non siano già amici
+        if (user1.contacts.filter(user => user.equals(user2)).length > 0) {
+            return res.status(422).json(new BaseResponse(null, 'Siete già in contatto!'))
+        }
+
+
         // L'attributo type della richiesta può essere send o accept
         switch (req.body.request.type) {
+
             case 'send':
+
                 // L'utente loggato (user1) invia una richiesta all'utente specificato nella richiesta (user2)
-                user1.requests.sent.push(user2Id);      //aggiungo l'utente 2 nelle richieste inviata dell'utente 1
-                await User.findByIdAndUpdate(user1Id, { requests: user1.requests })
-                user2.requests.received.push(user1Id);  //aggiungo l'utente 1 nelle richieste ricevute dall'utente 2
-                await User.findByIdAndUpdate(user2Id, { requests: user2.requests })
-                res.send('Request send!')
+                // Verifico che user1 non abbia già inviato una richiesta a user2 o viceversa
+                if (user1.requests.sent.includes(user2Id)) {
+
+                    return res.status(422).json(new BaseResponse(null, 'Hai già inviato una richiesta a questo utente!'))
+
+                } else if (user1.requests.received.includes(user1Id)) {
+
+                    return res.status(422).json(new BaseResponse(null, 'Hai già ricevuto una richiesta da questo utente!'))
+
+                } else {
+
+                    user1.requests.sent.push(user2Id);      //aggiungo l'utente 2 nelle richieste inviata dell'utente 1
+                    await User.findByIdAndUpdate(user1Id, { requests: user1.requests })
+                    user2.requests.received.push(user1Id);  //aggiungo l'utente 1 nelle richieste ricevute dall'utente 2
+                    await User.findByIdAndUpdate(user2Id, { requests: user2.requests })
+                    res.json(new BaseResponse('Richiesta inviata!', null))
+
+                }
                 break;
+
             case 'accept':
                 // L'utente loggato (user1) accetta la richiesta dell'utente specificato nella richiesta (user2)
-                user1.requests.received = user1.requests.received.filter(el => el !== user2Id)
-                user1.contacts.push(user2Id)
-                await User.findByIdAndUpdate(user1Id, { requests: user1.requests, contacts: user1.contacts })
-                user2.requests.sent = user2.requests.sent.filter(el => el !== user1Id)
-                user2.contacts.push(user1Id)
-                await User.findByIdAndUpdate(user2Id, { requests: user2.requests, contacts: user2.contacts })
-                // Viene creata la chat fra i 2 contatti
-                // Crea una nuova chat nel database
-                const chat = await Chat.create({
-                    user1Id: user1._id,
-                    user2Id: user2._id,
-                    messages: []
-                });
+                // Verifico di aver ricevuto una richiesta da user2
+                if (user1.requests.received.filter(user => user.equals(user2)).length === 0) {
 
-                // Aggiungi l'ID della chat al vettore 'chats' di entrambi gli utenti
-                user1.chats.push(chat._id);
-                user2.chats.push(chat._id);
+                    res.status(422).json(new BaseResponse(null, 'Non puoi accettare una richiesta se non ne hai ricevuta una da questo utente!'))
 
-                // Salva le modifiche degli utenti nel database
-                await user1.save();
-                await user2.save();
+                } else {
 
-                res.send(`Request accepted! Now you and ${user2.firstName} ${user2.lastName} are friends!`)
+                    user1.requests.received = user1.requests.received.filter(el => el !== user2Id)
+                    user1.contacts.push(user2Id)
+                    await User.findByIdAndUpdate(user1Id, { requests: user1.requests, contacts: user1.contacts })
+                    user2.requests.sent = user2.requests.sent.filter(el => el !== user1Id)
+                    user2.contacts.push(user1Id)
+                    await User.findByIdAndUpdate(user2Id, { requests: user2.requests, contacts: user2.contacts })
+                    // Viene creata la chat fra i 2 contatti
+                    // Crea una nuova chat nel database
+                    const chat = await Chat.create({
+                        user1Id: user1._id,
+                        user2Id: user2._id,
+                        messages: []
+                    });
+
+                    // Aggiungi l'ID della chat al vettore 'chats' di entrambi gli utenti
+                    user1.chats.push(chat._id);
+                    user2.chats.push(chat._id);
+
+                    // Salva le modifiche degli utenti nel database
+                    await user1.save();
+                    await user2.save();
+
+                    res.json(new BaseResponse(`Request accepted! Now you and ${user2.firstName} ${user2.lastName} are friends!`, null))
+                }
                 break;
             default:
-                res.send(422, 'Malformed request')
+                res.status(422).json(new BaseResponse(null, 'Malformed request.'))
                 break;
         }
     }

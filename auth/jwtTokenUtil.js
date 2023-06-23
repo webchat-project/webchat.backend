@@ -1,4 +1,5 @@
-const jsonwebtoken = require('jsonwebtoken')
+const jsonwebtoken = require('jsonwebtoken');
+const BaseResponse = require('../utils/BaseResponse');
 
 module.exports = {
 
@@ -17,12 +18,12 @@ module.exports = {
 
     verifyJWTToken(req, res, next) {
         if (!req.headers.authorization || !req.headers.authorization.startsWith('Bearer ')) {
-            return res.status(401).send({ msg: 'Not authenticated!', status: false })
+            return res.status(401).send(new BaseResponse(null, 'Not authenticated!'))
         } else {
             const jwtToken = req.headers.authorization.slice(7);
             jsonwebtoken.verify(jwtToken, process.env.PRIVATE_KEY, (err, decode) => {
                 if (err) {
-                    return res.status(401).send({ msg: err.message, status: false })
+                    return res.status(401).send(new BaseResponse(null, err.message))
                 } else {
                     next();
                 }

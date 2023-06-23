@@ -76,7 +76,7 @@ module.exports = {
             .filter(chat => chat.messages.length !== 0)
             .map(async chat => {
               const otherUser = chat.user1Id.equals(user) ? chat.user2Id : chat.user1Id;
-              const lastMessage = await Messages.findById(chat.messages[chat.messages.length - 1])
+              const lastMessage = await Messages.findById(chat.messages[0])
               return {
                 chatId: chat._id,
                 userId: otherUser._id,

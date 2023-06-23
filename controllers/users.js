@@ -3,7 +3,8 @@ const bcrypt = require("bcrypt");
 const Chat = require("../models/chats")
 const { generateJWTToken } = require("../auth/jwtTokenUtil");
 const jwtTokenUtil = require("../auth/jwtTokenUtil");
-const imagesUtils = require('../utils/imagesUtils')
+const imagesUtils = require('../utils/imagesUtils');
+const BaseResponse = require("../utils/BaseResponse");
 
 module.exports = {
 
@@ -138,12 +139,36 @@ module.exports = {
         return res.status(200).json({ message: `il contatto ${req.body.contactId} è stato rimosso dalla lista amici.` });
     },
 
-    getRequests: (req, res) => {
-        const userId = jwtTokenUtil.extractUserIdFromJWTToken(req);
+    getRequests: (req, res) => {const userId = jwtTokenUtil.extractUserIdFromJWTToken(req);
         User.findOne({ _id: userId })
-            .then((user) => res.json({
-                requests: user.requests
-            }));
+            .then(async user => {
+                user.requests.sent = await Promise.all(
+                    user.requests.sent.map(
+                        userId => User.findById(userId).populate('thumbnail')
+                            .then(u => {
+                                return {
+                                    userId: u._id,
+                                    firstName: u.firstName,
+                                    lastName: u.lastName,
+                                    image: u.thumbnail,
+                                }
+                            })
+                    ))
+                user.requests.received = await Promise.all(
+                    user.requests.received.map(
+                        userId => User.findById(userId).populate('thumbnail')
+                            .then(u => {
+                                return {
+                                    userId: u._id,
+                                    firstName: u.firstName,
+                                    lastName: u.lastName,
+                                    image: u.thumbnail,
+                                }
+                            })
+                    ))
+                return res.json(new BaseResponse({ requests: user.requests }, null))
+            })
+            .catch(err => res.status(400).json(new BaseResponse(null, err.message)));
     },
 
     postRequest: async (req, res) => {

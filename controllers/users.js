@@ -139,7 +139,8 @@ module.exports = {
         return res.json(new BaseResponse(`Il contatto ${req.body.contactId} è stato rimosso dalla lista amici.`, null));
     },
 
-    getRequests: (req, res) => {const userId = jwtTokenUtil.extractUserIdFromJWTToken(req);
+    getRequests: (req, res) => {
+        const userId = jwtTokenUtil.extractUserIdFromJWTToken(req);
         User.findOne({ _id: userId })
             .then(async user => {
                 user.requests.sent = await Promise.all(
@@ -220,7 +221,10 @@ module.exports = {
             case 'accept':
                 // L'utente loggato (user1) accetta la richiesta dell'utente specificato nella richiesta (user2)
                 // Verifico di aver ricevuto una richiesta da user2
-                if (user1.requests.received.filter(user => user.equals(user2)).length === 0) {
+                if (user1.requests.received.filter(async user => {
+                    const u = await User.findById(user);
+                    return u.equals(user2)
+                }).length === 0) {
 
                     res.status(422).json(new BaseResponse(null, 'Non puoi accettare una richiesta se non ne hai ricevuta una da questo utente!'))
 

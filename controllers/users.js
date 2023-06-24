@@ -139,8 +139,7 @@ module.exports = {
         return res.json(new BaseResponse(`Il contatto ${req.body.contactId} è stato rimosso dalla lista amici.`, null));
     },
 
-    getRequests: (req, res) => {
-        const userId = jwtTokenUtil.extractUserIdFromJWTToken(req);
+    getRequests: (req, res) => {const userId = jwtTokenUtil.extractUserIdFromJWTToken(req);
         User.findOne({ _id: userId })
             .then(async user => {
                 user.requests.sent = await Promise.all(

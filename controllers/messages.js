@@ -1,6 +1,7 @@
 const Chat = require('../models/chats')
 const Messages = require('../models/messages')
-const jwtTokenUtil = require('../auth/jwtTokenUtil')
+const jwtTokenUtil = require('../auth/jwtTokenUtil');
+const BaseResponse = require('../utils/BaseResponse');
 
 module.exports = {
   createMessage: async (req, res) => {
@@ -10,7 +11,7 @@ module.exports = {
       const existingChat = await Chat.findById(req.body.chatId);
       if (!existingChat) {
         // se non esiste la chat
-        return res.status(404).json({ error: 'Chat inesistente!' });
+        return res.status(404).json(new BaseResponse(null, 'Chat inesistente!'));
       }
 
       // Crea un nuovo messaggio
@@ -21,15 +22,15 @@ module.exports = {
       });
 
       // Aggiungi il messaggio alla chat
-      existingChat.messages.push(nuovoMessaggio);
+      existingChat.messages.unshift(nuovoMessaggio);
 
       // Salva le modifiche della chat nel database
       await existingChat.save();
 
       // Restituisci il messaggio appena creato come risposta
-      return res.status(201).json({data: "Messaggio inviato correttamente"});
+      return res.status(201).json(new BaseResponse("Messaggio inviato correttamente", null));
     } catch (error) {
-      return res.status(418).json({ error: 'Non posso farti il thé.' });
+      return res.status(400).json(new BaseResponse(null, "Si è verificato un errore nell'invio del messaggio."));
     }
   }
 

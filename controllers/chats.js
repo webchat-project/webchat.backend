@@ -1,7 +1,8 @@
 const jwtTokenUtil = require("../auth/jwtTokenUtil");
 const Chat = require("../models/chats");
 const User = require("../models/users");
-const Messages = require("../models/messages")
+const Messages = require("../models/messages");
+const BaseResponse = require("../utils/BaseResponse");
 
 
 module.exports = {
@@ -33,23 +34,24 @@ module.exports = {
               const user1 = await User.findById(jwtTokenUtil.extractUserIdFromJWTToken(req));
               if (chat.user1Id.equals(user1) || chat.user2Id.equals(user1)) {
                 const otherUser = (c.user1Id.equals(user1) ? c.user2Id : c.user1Id);
-                return res.json(
+                return res.json(new BaseResponse(
                   {
                     chatId: c._id,
                     firstName: otherUser.firstName,
                     lastName: otherUser.lastName,
                     image: otherUser.thumbnail,
                     messages: c.messages
-                  }
+                  },
+                  null)
                 )
               } else {
-                return res.status(422).send({ msg: "Non puoi leggere chat altrui!" })
+                return res.status(422).send(new BaseResponse(null, "Non puoi leggere chat altrui!"))
               }
             })
-            .catch(err => res.status(400).send({ msg: err.message }))
+            .catch(err => res.status(400).send(new BaseResponse(null, err.message)))
         }
       )
-      .catch(err => res.status(400).send({ msg: err.message }))
+      .catch(err => res.status(400).send(new BaseResponse(null, err.message)))
 
   },
 
@@ -70,24 +72,24 @@ module.exports = {
           }
         ]
       })
-      .then(async user => res.json(
-        {
-          data: await Promise.all(user.chats
-            .filter(chat => chat.messages.length !== 0)
-            .map(async chat => {
-              const otherUser = chat.user1Id.equals(user) ? chat.user2Id : chat.user1Id;
-              const lastMessage = await Messages.findById(chat.messages[chat.messages.length - 1])
-              return {
-                chatId: chat._id,
-                userId: otherUser._id,
-                firstName: otherUser.firstName,
-                lastName: otherUser.lastName,
-                image: otherUser.thumbnail,
-                lastMessage: lastMessage.description
-              }
+      .then(async user => res.json(new BaseResponse(
+        await Promise.all(user.chats
+          .filter(chat => chat.messages.length !== 0)
+          .map(async chat => {
+            const otherUser = chat.user1Id.equals(user) ? chat.user2Id : chat.user1Id;
+            const lastMessage = await Messages.findById(chat.messages[0])
+            return {
+              chatId: chat._id,
+              userId: otherUser._id,
+              firstName: otherUser.firstName,
+              lastName: otherUser.lastName,
+              image: otherUser.thumbnail,
+              lastMessage: lastMessage.description
             }
-            ))
-        }))
+          }
+          ))
+        , null)))
+      .catch(err => res.status(400).json(new BaseResponse(null, err.message)))
   },
 
   deleteChat: async (req, res) => {
@@ -100,10 +102,10 @@ module.exports = {
         return res.status(404).json({ error: 'Chat non trovata.' });
       }
       await Chat.findByIdAndRemove(chat)
-      return res.status(200).json({ message: 'La chat è stata rimossa con successo.' });
+      return res.status(200).json(new BaseResponse('La chat è stata rimossa con successo.', null));
     } catch (error) {
 
-      return res.status(500).json({ error: 'Si è verificato un errore durante la rimozione della chat.' });
+      return res.status(400).json(new BaseResponse(null, error.message));
     }
   }
 };

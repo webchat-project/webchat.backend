@@ -176,7 +176,7 @@ module.exports = {
         // Primo utente: quello loggato
         const user1Id = jwtTokenUtil.extractUserIdFromJWTToken(req);
         // Secondo utente: quello specificato nella richiesta
-        const user2Id = req.body.request.userId;
+        const user2Id = req.body.userId;
 
         const user1 = await User.findOne({ _id: user1Id })
         const user2 = await User.findOne({ _id: user2Id })
@@ -193,7 +193,7 @@ module.exports = {
 
 
         // L'attributo type della richiesta può essere send o accept
-        switch (req.body.request.type) {
+        switch (req.body.type) {
 
             case 'send':
 

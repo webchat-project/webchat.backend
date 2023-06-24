@@ -1,5 +1,6 @@
 const Chat = require('../models/chats')
 const Messages = require('../models/messages')
+const User = require('../models/users')
 const jwtTokenUtil = require('../auth/jwtTokenUtil');
 const BaseResponse = require('../utils/BaseResponse');
 
@@ -26,6 +27,20 @@ module.exports = {
 
       // Salva le modifiche della chat nel database
       await existingChat.save();
+
+      // Sposto la chat in alto sia nell'utente1 che nell'utente2
+      const user1 = await User.findById(existingChat.user1Id);
+      const user2 = await User.findById(existingChat.user2Id);
+
+      let chat = user1.chats.splice(user1.chats.indexOf(existingChat._id), 1)[0];
+      user1.chats.unshift(chat);
+
+      chat = user2.chats.splice(user2.chats.indexOf(existingChat._id), 1)[0];
+      user2.chats.unshift(chat)
+
+      // Salvo i 2 utenti
+      await user1.save();
+      await user2.save();
 
       // Restituisci il messaggio appena creato come risposta
       return res.status(201).json(new BaseResponse("Messaggio inviato correttamente", null));

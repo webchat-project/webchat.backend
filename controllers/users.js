@@ -232,10 +232,8 @@ module.exports = {
 
                     user1.requests.received = user1.requests.received.filter(el => el !== user2Id)
                     user1.contacts.push(user2Id)
-                    await User.findByIdAndUpdate(user1Id, { requests: user1.requests, contacts: user1.contacts })
                     user2.requests.sent = user2.requests.sent.filter(el => el !== user1Id)
                     user2.contacts.push(user1Id)
-                    await User.findByIdAndUpdate(user2Id, { requests: user2.requests, contacts: user2.contacts })
                     // Viene creata la chat fra i 2 contatti
                     // Crea una nuova chat nel database
                     const chat = await Chat.create({
@@ -249,8 +247,8 @@ module.exports = {
                     user2.chats.push(chat._id);
 
                     // Salva le modifiche degli utenti nel database
-                    await user1.save();
-                    await user2.save();
+                    await User.findByIdAndUpdate(user1Id, { chats: user1.chats, requests: user1.requests, contacts: user1.contacts });
+                    await User.findByIdAndUpdate(user2Id, { chats: user1.chats, requests: user2.requests, contacts: user2.contacts });
 
                     res.json(new BaseResponse(`Request accepted! Now you and ${user2.firstName} ${user2.lastName} are friends!`, null))
                 }

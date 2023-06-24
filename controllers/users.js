@@ -247,8 +247,8 @@ module.exports = {
                     user2.chats.push(chat._id);
 
                     // Salva le modifiche degli utenti nel database
-                    await user1.save();
-                    await user2.save();
+                    await User.findByIdAndUpdate(user1Id, { chats: user1.chats, requests: user1.requests, contacts: user1.contacts });
+                    await User.findByIdAndUpdate(user2Id, { chats: user1.chats, requests: user2.requests, contacts: user2.contacts });
 
                     res.json(new BaseResponse(`Request accepted! Now you and ${user2.firstName} ${user2.lastName} are friends!`, null))
                 }

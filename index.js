@@ -3,13 +3,14 @@ const mongoose = require('mongoose'); // interagisce con il moongo db server
 const app = express();
 const http = require('http');
 const cors = require('cors');
-const userRouter = require('./routes/users');
-const chatsRouter = require('./routes/chats');
-const messagesRouter = require('./routes/messages')
 const { Server } = require('socket.io');
 const { verifyJWTToken } = require('./auth/jwtTokenUtil');
 require('dotenv').config();
 
+//routes
+const userRouter = require('./routes/users');
+const chatsRouter = require('./routes/chats');
+const messagesRouter = require('./routes/messages')
 
 //senza questa stringa, il metodo POST di qualsiasi controller non funziona, perché non vengono riconosciuti i JSON
 app.use(cors());
@@ -53,27 +54,47 @@ app.use('/chats', chatsRouter)
 app.use('/messages', messagesRouter)
 
 
-/*
+
+
+
+
 const io = new Server(server, {
   cors: {
-    origin: "http://localhost:3001",
-    methods: ["GET", "POST", "PUT"]
+    origin: "http://localhost:5001", //url del react app
+    methods: ["POST", "PUT","GET","DELETE"]
   }
 });
-*/
 
 
 
-/*
+
+
 //socket io funziona tramite gli eventi
 io.on("connection", (socket) => {
-  console.log(`\nUser connected: ${socket.id}`);
 
+  console.log(`\nUser Connected: ${socket.id}`);
+
+
+  socket.on("joinChat", (data) => { 
+    socket.join(data); // data è il chatId
+    console.log(`User with ID: ${socket.id} joined chat ${data} `);
+
+  });
+
+  socket.on("sendMessage", (data) => { 
+    
+        socket.to(data.chatId).emit("receivedMessage",data)
+
+  });
+
+
+  //disconnessione dal server
   socket.on("disconnect", () => {
-    console.log("User Disconnected", socket.id);
+    
+    console.log(`User Disconnected: ${socket.id}`);
   });
 });
-*/
+
 
 
 

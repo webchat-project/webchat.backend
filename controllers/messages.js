@@ -5,6 +5,7 @@ const jwtTokenUtil = require('../auth/jwtTokenUtil');
 const BaseResponse = require('../utils/BaseResponse');
 
 module.exports = {
+
   createMessage: async (req, res) => {
     try {
       const senderId = jwtTokenUtil.extractUserIdFromJWTToken(req);

@@ -12,6 +12,9 @@ const upload = multer({ storage: multerStorage, limits: { fileSize: 15 * 1000 * 
 router.post('/signup', upload.single('image'), userController.createUser);
 router.post('/login', userController.login);
 
+// Google login
+router.post('/login/google', userController.googleLogin)
+
 // /users/list
 router.get('/list', userController.getAllUsers);
 //router.get('/:phoneNumber', userController.getUserByPhoneNumber);

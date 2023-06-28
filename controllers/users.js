@@ -1,10 +1,13 @@
 const User = require("../models/users");
 const bcrypt = require("bcrypt");
+const https = require('https');
 const Chat = require("../models/chats")
 const { generateJWTToken } = require("../auth/jwtTokenUtil");
 const jwtTokenUtil = require("../auth/jwtTokenUtil");
 const imagesUtils = require('../utils/imagesUtils');
 const BaseResponse = require("../utils/BaseResponse");
+const { OAuth2Client } = require("google-auth-library")
+const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID)
 
 module.exports = {
 
@@ -41,15 +44,90 @@ module.exports = {
 
         if (!user) return res.status(401).json(new BaseResponse(null, 'Email non corretta!'));
 
-        const ispassValid = await bcrypt.compare(password, user.password);
+        if (!user.password) {
+            return res.status(422).json(new BaseResponse(null, 'Autenticati con Google!'))
 
-        if (!ispassValid) {
-            return res.status(401).json(new BaseResponse(null, 'Password errata!'));
         } else {
-            const jwtToken = generateJWTToken(user);
 
-            return res.status(200).json(new BaseResponse({ jwtToken }, null));
+            const ispassValid = await bcrypt.compare(password, user.password);
+
+            if (!ispassValid) {
+                return res.status(401).json(new BaseResponse(null, 'Password errata!'));
+            } else {
+                const jwtToken = generateJWTToken(user);
+
+                return res.status(200).json(new BaseResponse({ jwtToken }, null));
+            }
         }
+    },
+
+    googleLogin: async (req, res) => {
+
+        try {
+
+            const ticket = await client.verifyIdToken({
+                idToken: req.body.credential,
+                audience: process.env.GOOGLE_CLIENT_ID
+            });
+
+            const payload = ticket.getPayload()
+            const email = payload.email;
+
+            const user = await User.findOne({ email });
+            if (user) {
+                // utente già esistente, login
+                const jwtToken = jwtTokenUtil.generateJWTToken(user);
+                return res.json(new BaseResponse({ jwtToken }, null))
+            } else {
+                // utente non esistente, signup
+                const firstName = payload.given_name;
+                const lastName = payload.family_name;
+                const imageUrl = new URL(payload.picture);
+                https.get(imageUrl, r => {
+
+                    let data = []
+
+                    // riceve i chunk e li inserisce nell'array
+                    r.on('data', (chunk) => {
+                        data.push(chunk);
+                    })
+
+                    // termine della trasmissione
+                    r.on('end', async () => {
+
+                        // concatena i chunk in un unico buffer
+                        const imgFile = { buffer: Buffer.concat(data), mimetype: 'image/png' };
+
+                        const [image, thumbnail] = await imagesUtils.generateImages(imgFile)
+
+                        await User.schema.path('password').required(false)
+
+                        const newUser = await User.create({
+                            firstName: firstName,
+                            lastName: lastName,
+                            email: email,
+                            image: image,
+                            thumbnail: thumbnail
+                        })
+
+                        await User.schema.path('password').required(true)
+
+                        // login
+                        const jwtToken = jwtTokenUtil.generateJWTToken(newUser);
+                        return res.json(new BaseResponse({ jwtToken }, null))
+                    })
+
+                }).on('error', error => {
+                    return res.json(new BaseResponse(null, error))
+                })
+            }
+
+
+        } catch (error) {
+            console.error(error)
+            return res.json(new BaseResponse(null, error))
+        }
+
     },
 
     getAllUsers: (req, res) => {

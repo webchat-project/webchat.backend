@@ -32,7 +32,7 @@ db.once("open", () => { console.log("Accesso al database effettuato..."); });
 // Middleware di autenticazione
 app.use((req, res, next) => {
 
-  if (['/users/login', '/users/signup', '/'].includes(req.path)) {   //nell'array sono indicati i path esclusi
+  if (['/users/login', '/users/login/google', '/users/signup', '/'].includes(req.path)) {   //nell'array sono indicati i path esclusi
     return next();
   }
 
@@ -60,7 +60,7 @@ app.use('/messages', messagesRouter)
 
 const io = new Server(server, {
   cors: {
-    origin: "http://localhost:5001", //url del react app
+    origin: "http://localhost:3000", //url del react app
     methods: ["POST", "PUT","GET","DELETE"]
   }
 });

@@ -98,8 +98,10 @@ module.exports = {
                         // concatena i chunk in un unico buffer
                         const imgFile = { buffer: Buffer.concat(data), mimetype: 'image/png' };
 
+                        // genero le immagini
                         const [image, thumbnail] = await imagesUtils.generateImages(imgFile)
 
+                        // l'utente registrato con google ha la password vuota
                         await User.schema.path('password').required(false)
 
                         const newUser = await User.create({
@@ -110,6 +112,7 @@ module.exports = {
                             thumbnail: thumbnail
                         })
 
+                        // ripristino il required
                         await User.schema.path('password').required(true)
 
                         // login
@@ -138,6 +141,7 @@ module.exports = {
                         userId: u._id,
                         firstName: u.firstName,
                         lastName: u.lastName,
+                        email: u.email,
                         image: u.thumbnail
                     }
                 })

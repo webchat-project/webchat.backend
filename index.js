@@ -60,8 +60,8 @@ app.use('/messages', messagesRouter)
 
 const io = new Server(server, {
   cors: {
-    origin: "http://localhost:3000", //url del react app
-    methods: ["POST", "PUT","GET","DELETE"]
+    origin: "http://localhost:5001", //url del react app
+    methods: ["POST", "PUT", "GET", "DELETE"]
   }
 });
 
@@ -75,22 +75,22 @@ io.on("connection", (socket) => {
   console.log(`\nUser Connected: ${socket.id}`);
 
 
-  socket.on("joinChat", (data) => { 
+  socket.on("joinChat", (data) => {
     socket.join(data); // data è il chatId
     console.log(`User with ID: ${socket.id} joined chat ${data} `);
 
   });
 
-  socket.on("sendMessage", (data) => { 
-    
-        socket.to(data.chatId).emit("receivedMessage",data)
+  socket.on("sendMessage", (data) => {
+
+    socket.to(data.chatId).emit("receivedMessage", data)
 
   });
 
 
   //disconnessione dal server
   socket.on("disconnect", () => {
-    
+
     console.log(`User Disconnected: ${socket.id}`);
   });
 });

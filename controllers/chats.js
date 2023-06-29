@@ -45,7 +45,7 @@ module.exports = {
                         description: mess.description,
                         idSender: mess.idSender,
                         chatId: mess.chatId,
-                        time: new Date(mess.time).toLocaleTimeString().slice(0,5)
+                        time: new Date(mess.time).toLocaleTimeString().slice(0, 5)
                       }
                     })
                   },
@@ -91,13 +91,16 @@ module.exports = {
               firstName: otherUser.firstName,
               lastName: otherUser.lastName,
               image: otherUser.thumbnail,
-              lastMessage: lastMessage.description
+              lastMessage: lastMessage.description,
+              lastMessageTime: lastMessage.time
             }
-          }
-          ))
+          })
+        ).then(c =>
+          c.sort((a, b) => b.lastMessageTime - a.lastMessageTime)
+        )
         , null)))
       .catch(err => res.status(400).json(new BaseResponse(null, err.message)))
-  },
+},
 
   deleteChat: async (req, res) => {
     try {

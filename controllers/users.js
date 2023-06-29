@@ -154,7 +154,7 @@ module.exports = {
     },
 
     getProfile: (req, res) => {
-        const userId = jwtTokenUtil.extractUserIdFromJWTToken(req);
+        const userId = jwtTokenUtil.extractUserIdFromRequest(req);
         User.findOne({ _id: userId }).populate('image')
             .then((user) => res.json(new BaseResponse({
                 firstName: user.firstName,
@@ -167,7 +167,7 @@ module.exports = {
     },
 
     getContactsList: (req, res) => {
-        const userId = jwtTokenUtil.extractUserIdFromJWTToken(req);
+        const userId = jwtTokenUtil.extractUserIdFromRequest(req);
         User.findById(userId)
             .populate({
                 path: 'chats',
@@ -226,7 +226,7 @@ module.exports = {
     },
 
     getRequests: (req, res) => {
-        const userId = jwtTokenUtil.extractUserIdFromJWTToken(req);
+        const userId = jwtTokenUtil.extractUserIdFromRequest(req);
         User.findOne({ _id: userId })
             .then(async user => {
                 user.requests.sent = await Promise.all(
@@ -260,7 +260,7 @@ module.exports = {
 
     postRequest: async (req, res) => {
         // Primo utente: quello loggato
-        const user1Id = jwtTokenUtil.extractUserIdFromJWTToken(req);
+        const user1Id = jwtTokenUtil.extractUserIdFromRequest(req);
         // Secondo utente: quello specificato nella richiesta
         const user2Id = req.body.userId;
 

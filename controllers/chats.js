@@ -31,7 +31,7 @@ module.exports = {
           )
             .then(async c => {
               // user1 dal token
-              const user1 = await User.findById(jwtTokenUtil.extractUserIdFromJWTToken(req));
+              const user1 = await User.findById(jwtTokenUtil.extractUserIdFromRequest(req));
               if (chat.user1Id.equals(user1) || chat.user2Id.equals(user1)) {
                 const otherUser = (c.user1Id.equals(user1) ? c.user2Id : c.user1Id);
                 return res.json(new BaseResponse(
@@ -57,7 +57,7 @@ module.exports = {
 
   // get della lista delle chat con chatId, nome, cognome e immagine dell'altro utente e ultimo messaggio
   getUserChats: async (req, res) => {
-    const userId = jwtTokenUtil.extractUserIdFromJWTToken(req);
+    const userId = jwtTokenUtil.extractUserIdFromRequest(req);
     User.findById(userId)
       .populate({
         path: 'chats',

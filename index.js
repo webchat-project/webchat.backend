@@ -12,6 +12,7 @@ const userRouter = require('./routes/users');
 const chatsRouter = require('./routes/chats');
 const messagesRouter = require('./routes/messages');
 const jwtTokenUtil = require('./auth/jwtTokenUtil');
+const BaseResponse = require('./utils/BaseResponse');
 
 //senza questa stringa, il metodo POST di qualsiasi controller non funziona, perché non vengono riconosciuti i JSON
 app.use(cors());
@@ -61,7 +62,7 @@ app.use('/messages', messagesRouter)
 
 const io = new Server(server, {
   cors: {
-    origin: "http://localhost:5001", //url del react app
+    origin: "http://localhost:3000", //url del react app
     methods: ["POST", "PUT", "GET", "DELETE"]
   }
 });
@@ -86,12 +87,11 @@ io.on("connection", (socket) => {
 
     //data = { description: input, chatId: userData.chatId, jwtToken: userData.jwt }
 
+    let response = jwtTokenUtil.verifyJWTTokenSocket(data.jwtToken)
 
-    //let response = jwtTokenUtil.verifyJWTTokenSocket(data.jwtToken)
-
-
-    const response = await messageController.createMessage(data)
-
+    if (!response.error) {
+      response = await messageController.createMessage(data)
+    }
 
     socket.to(data.chatId).emit("receivedMessage", response)
 

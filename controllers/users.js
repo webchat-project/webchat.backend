@@ -22,23 +22,36 @@ module.exports = {
             return res.status(400).json({ msg: "Email già esistente!", status: false });
         } else {
 
-            base64String = req.body.image.substring(req.body.image.indexOf(',') + 1)
 
-            imageBuffer = { buffer: Buffer.from(base64String, 'base64'), mimetype: 'image/jpeg' }
+            if (req.body.image !== '/profile.png') {
 
-            const [image, thumbnail] = await imagesUtils.generateImages(imageBuffer)
+                const base64String = req.body.image.substring(req.body.image.indexOf(',') + 1)
 
-            User.create({
-                firstName: firstName,
-                lastName: lastName,
-                email: email,
-                password: hashedPassword,
-                image: image,
-                thumbnail: thumbnail
-            })
-                .then(() =>
-                    res.status(201).send({ msg: `Utente con email ${email} creato.`, status: true })
-                );
+                const imageBuffer = { buffer: Buffer.from(base64String, 'base64'), mimetype: 'image/jpeg' }
+
+                const [image, thumbnail] = await imagesUtils.generateImages(imageBuffer)
+
+                await User.create({
+                    firstName: firstName,
+                    lastName: lastName,
+                    email: email,
+                    password: hashedPassword,
+                    image: image,
+                    thumbnail: thumbnail
+                });
+                
+            } else {
+
+                await User.create({
+                    firstName: firstName,
+                    lastName: lastName,
+                    email: email,
+                    password: hashedPassword
+                });
+            }
+
+
+            return res.status(201).send({ msg: `Utente con email ${email} creato.`, status: true });
         }
     },
 
@@ -138,17 +151,21 @@ module.exports = {
     },
 
     getAllUsers: (req, res) => {
+        const loggedUser = jwtTokenUtil.extractUserIdFromRequest(req)
         User.find().populate('thumbnail')
             .then(user => res.json(
-                user.map(u => {
-                    return {
-                        userId: u._id,
-                        firstName: u.firstName,
-                        lastName: u.lastName,
-                        email: u.email,
-                        image: u.thumbnail
-                    }
-                })
+                user.filter(us => !us.equals(loggedUser))
+                    .map(u => {
+                        if (!u.equals(loggedUser)) {
+                            return {
+                                userId: u._id,
+                                firstName: u.firstName,
+                                lastName: u.lastName,
+                                email: u.email,
+                                image: u.thumbnail
+                            }
+                        }
+                    })
             ))
             .catch(err => res.status(400).send(new BaseResponse(null, err.message)));
     },

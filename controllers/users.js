@@ -281,7 +281,7 @@ module.exports = {
         }
 
         // Verifico che non siano già amici
-        if (user1.contacts.filter(user => user.equals(user2)).length > 0) {
+        if (user1.contacts.filter(user => user2.equals(user)).length > 0) {
             return res.status(422).json(new BaseResponse(null, 'Siete già in contatto!'))
         }
 

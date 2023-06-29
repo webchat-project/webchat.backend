@@ -219,27 +219,30 @@ module.exports = {
         // cerco l'utente 2
         const user2 = await User.findById(req.body.userToDeleteId);
 
-        // rimuovo il contatto da eliminare(utente2) dall'utente1
-        user1.contacts = user1.contacts.filter(user => !user.equals(user2));
-        // elimino utente1 dalla lista di contatti di utente2
-        user2.contacts = user2.contacts.filter(u => !u.equals(user1));
+        // verifico che l'utente 2 esista e che i 2 utenti siano in contatto
+        if (!user2 || !user1.contacts.filter(user => user.equals(user2))) {
+            return res.status(422).json(new BaseResponse(null, 'Non puoi eliminare qualcuno con cui non sei in contatto!'))
+        } else {
+            
+            // rimuovo il contatto da eliminare(utente2) dall'utente1
+            user1.contacts = user1.contacts.filter(user => !user.equals(user2));
+            // elimino utente1 dalla lista di contatti di utente2
+            user2.contacts = user2.contacts.filter(u => !u.equals(user1));
 
-        //ora cancello la chat tra i due utenti dal database
-        user1.chats.filter(chat => chat.user1Id.equals(user2)||chat.user2Id.equals())
-        const chat = await Chat.findOne(
-            user1Id = req.body.userId,
-            user2Id = req.body.contactId
-        )
-        await Chat.findByIdAndDelete(chat);
+            //ora cancello la chat tra i due utenti dal database
+            const chatToDelete = user1.chats.filter(chat => chat.user1Id.equals(user2) || chat.user2Id.equals(user2))
+            user1.chats = user1.chats.filter(chat => !chat.equals(chatToDelete))
+            user2.chats = user2.chats.filter(chat => !chat.equals(chatToDelete))
 
+            // elimino la chat nel db
+            await Chat.findByIdAndDelete(chatToDelete);
 
+            // aggiorno utente1 e utente2
+            await User.findByIdAndUpdate(user1Id, { contacts: user1.contacts });
+            await User.findByIdAndUpdate(req.body.userToDeleteId, { contacts: user2.contacts })
 
-
-        // aggiorno utente1 e utente2
-        await User.findByIdAndUpdate(user1Id, { contacts: user1.contacts });
-        await User.findByIdAndUpdate(req.body.userToDeleteId, { contacts: user2.contacts })
-
-        return res.json(new BaseResponse(`Il contatto ${req.body.contactId} è stato rimosso dalla lista amici.`, null));
+            return res.json(new BaseResponse(`Il contatto ${req.body.contactId} è stato rimosso dalla lista amici.`, null));
+        }
     },
 
     getRequests: (req, res) => {

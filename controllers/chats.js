@@ -40,7 +40,14 @@ module.exports = {
                     firstName: otherUser.firstName,
                     lastName: otherUser.lastName,
                     image: otherUser.thumbnail,
-                    messages: c.messages
+                    messages: c.messages.map(mess => {
+                      return {
+                        description: mess.description,
+                        idSender: mess.idSender,
+                        chatId: mess.chatId,
+                        time: new Date(mess.time).toLocaleTimeString().slice(0,5)
+                      }
+                    })
                   },
                   null)
                 )

@@ -21,7 +21,7 @@ module.exports = {
         description: data.description,
         idSender: senderId,
         chatId: data.chatId,
-        timestamp: Date.now()
+        time: new Date()
       });
 
       // Aggiungi il messaggio alla chat
@@ -45,7 +45,10 @@ module.exports = {
       await user2.save();*/
 
       // Restituisci il messaggio appena creato come risposta
-      return new BaseResponse({message: nuovoMessaggio.description}, null);
+      return new BaseResponse({
+        message: nuovoMessaggio.description,
+        time: new Date(nuovoMessaggio.time).toLocaleTimeString().slice(0,5)
+      }, null);
     } catch (error) {
       return new BaseResponse(null, "Si è verificato un errore nell'invio del messaggio.");
     }

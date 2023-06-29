@@ -22,34 +22,24 @@ module.exports = {
             return res.status(400).json({ msg: "Email già esistente!", status: false });
         } else {
 
-
-            if (req.body.image !== '/profile.png') {
-
-                const base64String = req.body.image.substring(req.body.image.indexOf(',') + 1)
-
-                const imageBuffer = { buffer: Buffer.from(base64String, 'base64'), mimetype: 'image/jpeg' }
-
-                const [image, thumbnail] = await imagesUtils.generateImages(imageBuffer)
-
-                await User.create({
-                    firstName: firstName,
-                    lastName: lastName,
-                    email: email,
-                    password: hashedPassword,
-                    image: image,
-                    thumbnail: thumbnail
-                });
-                
-            } else {
-
-                await User.create({
-                    firstName: firstName,
-                    lastName: lastName,
-                    email: email,
-                    password: hashedPassword
-                });
+            if (req.body.image === '/profile.png') {
+                req.body.image = process.env.PROFILE_PNG
             }
 
+            const base64String = req.body.image.substring(req.body.image.indexOf(',') + 1)
+
+            const imageBuffer = { buffer: Buffer.from(base64String, 'base64'), mimetype: 'image/jpeg' }
+
+            const [image, thumbnail] = await imagesUtils.generateImages(imageBuffer)
+
+            await User.create({
+                firstName: firstName,
+                lastName: lastName,
+                email: email,
+                password: hashedPassword,
+                image: image,
+                thumbnail: thumbnail
+            });
 
             return res.status(201).send({ msg: `Utente con email ${email} creato.`, status: true });
         }
@@ -153,7 +143,7 @@ module.exports = {
     getAllUsers: (req, res) => {
         const loggedUser = jwtTokenUtil.extractUserIdFromRequest(req)
         User.find().populate('thumbnail')
-            .then(user => res.json(
+            .then(user => res.json( new BaseResponse(
                 user.filter(us => !us.equals(loggedUser))
                     .map(u => {
                         if (!u.equals(loggedUser)) {
@@ -166,6 +156,7 @@ module.exports = {
                             }
                         }
                     })
+                    , null)
             ))
             .catch(err => res.status(400).send(new BaseResponse(null, err.message)));
     },

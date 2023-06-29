@@ -289,7 +289,7 @@ module.exports = {
 
                     return res.status(422).json(new BaseResponse(null, 'Hai già inviato una richiesta a questo utente!'))
 
-                } else if (user1.requests.received.includes(user1Id)) {
+                } else if (user1.requests.received.includes(user2Id)) {
 
                     return res.status(422).json(new BaseResponse(null, 'Hai già ricevuto una richiesta da questo utente!'))
 

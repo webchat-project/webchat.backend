@@ -90,9 +90,7 @@ io.on("connection", (socket) => {
     //let response = jwtTokenUtil.verifyJWTTokenSocket(data.jwtToken)
 
 
-    response = await messageController.createMessage(data)
-
-
+    const response = await messageController.createMessage(data)
 
 
     socket.to(data.chatId).emit("receivedMessage", response)

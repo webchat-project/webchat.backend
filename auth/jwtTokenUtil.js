@@ -33,7 +33,13 @@ module.exports = {
     },
 
     verifyJWTTokenSocket(jwtToken) {
-        return jsonwebtoken.verify(jwtToken, process.env.PRIVATE_KEY)
+        try {
+            jsonwebtoken.verify(jwtToken, process.env.PRIVATE_KEY)
+            return new BaseResponse(null, null)
+        } catch (error) {
+            return new BaseResponse(null, error.message)
+        }
+
     },
 
     extractUserIdFromRequest(req) {

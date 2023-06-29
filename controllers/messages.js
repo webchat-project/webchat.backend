@@ -20,7 +20,8 @@ module.exports = {
       const nuovoMessaggio = await Messages.create({
         description: data.description,
         idSender: senderId,
-        chatId: data.chatId
+        chatId: data.chatId,
+        timestamp: Date.now()
       });
 
       // Aggiungi il messaggio alla chat

@@ -143,7 +143,7 @@ module.exports = {
     getAllUsers: (req, res) => {
         const loggedUser = jwtTokenUtil.extractUserIdFromRequest(req)
         User.find().populate('thumbnail')
-            .then(user => res.json( new BaseResponse(
+            .then(user => res.json(new BaseResponse(
                 user.filter(us => !us.equals(loggedUser))
                     .map(u => {
                         if (!u.equals(loggedUser)) {
@@ -156,7 +156,7 @@ module.exports = {
                             }
                         }
                     })
-                    , null)
+                , null)
             ))
             .catch(err => res.status(400).send(new BaseResponse(null, err.message)));
     },
@@ -212,24 +212,33 @@ module.exports = {
     },
 
     removeContact: async (req, res) => {
+
         // cerco l'utente che vuole eliminare un contatto
-        const primaryUser = await User.findOne(req.body.userId);
-        // eseguo un filter sulla lista di contatti dell'utente
-        primaryUser.contacts = primaryUser.contacts.filter((contact) => contact.toString() !== req.body.contactId);
+        const user1Id = jwtTokenUtil.extractUserIdFromRequest(req);
+        const user1 = await User.findById(user1Id);
+        // cerco l'utente 2
+        const user2 = await User.findById(req.body.userToDeleteId);
 
-        // salvo la nuova lista
-        await primaryUser.save();
+        // rimuovo il contatto da eliminare(utente2) dall'utente1
+        user1.contacts = user1.contacts.filter(user => !user.equals(user2));
+        // elimino utente1 dalla lista di contatti di utente2
+        user2.contacts = user2.contacts.filter(u => !u.equals(user1));
 
-        // ora elimino il primo utente dalla lista di contatti del secondo utente
-        const secondaryUser = await User.findOne(req.body.contactId);
-        secondaryUser.contacts = secondaryUser.contacts.filter((contact) => contact.toString() !== req.body.userId);
-        await secondaryUser.save();
         //ora cancello la chat tra i due utenti dal database
+        user1.chats.filter(chat => chat.user1Id.equals(user2)||chat.user2Id.equals())
         const chat = await Chat.findOne(
             user1Id = req.body.userId,
             user2Id = req.body.contactId
         )
         await Chat.findByIdAndDelete(chat);
+
+
+
+
+        // aggiorno utente1 e utente2
+        await User.findByIdAndUpdate(user1Id, { contacts: user1.contacts });
+        await User.findByIdAndUpdate(req.body.userToDeleteId, { contacts: user2.contacts })
+
         return res.json(new BaseResponse(`Il contatto ${req.body.contactId} è stato rimosso dalla lista amici.`, null));
     },
 

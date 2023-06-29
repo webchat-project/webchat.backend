@@ -47,6 +47,7 @@ module.exports = {
       // Restituisci il messaggio appena creato come risposta
       return new BaseResponse({
         message: nuovoMessaggio.description,
+        chatId: nuovoMessaggio.chatId,
         time: new Date(nuovoMessaggio.time).toLocaleTimeString().slice(0,5)
       }, null);
     } catch (error) {

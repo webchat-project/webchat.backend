@@ -13,7 +13,7 @@ module.exports = {
 
     //middleware che crea un nuovo utente se non esiste già
     createUser: async (req, res) => {
-        const { firstName, lastName, email, password } = req.body;
+        let { firstName, lastName, email, password } = req.body;
 
         const hashedPassword = await bcrypt.hash(password, 10);
         const user = await User.findOne({ email }); //controlla se può trovare uno user con quell'email
@@ -22,7 +22,11 @@ module.exports = {
             return res.status(400).json({ msg: "Email già esistente!", status: false });
         } else {
 
-            [image, thumbnail] = await imagesUtils.generateImages(req.file)
+            base64String = req.body.image.substring(req.body.image.indexOf(',') + 1)
+
+            imageBuffer = { buffer: Buffer.from(base64String, 'base64'), mimetype: 'image/jpeg' }
+
+            const [image, thumbnail] = await imagesUtils.generateImages(imageBuffer)
 
             User.create({
                 firstName: firstName,

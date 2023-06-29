@@ -32,8 +32,17 @@ module.exports = {
         }
     },
 
-    extractUserIdFromJWTToken(req) {
+    verifyJWTTokenSocket(jwtToken) {
+        return jsonwebtoken.verify(jwtToken, process.env.PRIVATE_KEY)
+    },
+
+    extractUserIdFromRequest(req) {
         const jwtToken = req.headers.authorization.slice(7);
+        const userId = jsonwebtoken.decode(jwtToken).id;
+        return userId;
+    },
+
+    extractUserIdFromJwtToken(jwtToken) {
         const userId = jsonwebtoken.decode(jwtToken).id;
         return userId;
     }

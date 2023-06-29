@@ -6,21 +6,21 @@ const BaseResponse = require('../utils/BaseResponse');
 
 module.exports = {
 
-  createMessage: async (req, res) => {
+  createMessage: async (data) => {
     try {
-      const senderId = jwtTokenUtil.extractUserIdFromJWTToken(req);
+      const senderId = jwtTokenUtil.extractUserIdFromJwtToken(data.jwtToken);
       // Verifica se la chat esiste nel database
-      const existingChat = await Chat.findById(req.body.chatId);
+      const existingChat = await Chat.findById(data.chatId);
       if (!existingChat) {
         // se non esiste la chat
-        return res.status(404).json(new BaseResponse(null, 'Chat inesistente!'));
+        return new BaseResponse(null, 'Chat inesistente!');
       }
 
       // Crea un nuovo messaggio
       const nuovoMessaggio = await Messages.create({
-        description: req.body.description,
+        description: data.description,
         idSender: senderId,
-        chatId: req.body.chatId
+        chatId: data.chatId
       });
 
       // Aggiungi il messaggio alla chat
@@ -30,7 +30,7 @@ module.exports = {
       await existingChat.save();
 
       // Sposto la chat in alto sia nell'utente1 che nell'utente2
-      const user1 = await User.findById(existingChat.user1Id);
+      /*const user1 = await User.findById(existingChat.user1Id);
       const user2 = await User.findById(existingChat.user2Id);
 
       let chat = user1.chats.splice(user1.chats.indexOf(existingChat._id), 1)[0];
@@ -41,12 +41,12 @@ module.exports = {
 
       // Salvo i 2 utenti
       await user1.save();
-      await user2.save();
+      await user2.save();*/
 
       // Restituisci il messaggio appena creato come risposta
-      return res.status(201).json(new BaseResponse("Messaggio inviato correttamente", null));
+      return new BaseResponse({message: nuovoMessaggio.description}, null);
     } catch (error) {
-      return res.status(400).json(new BaseResponse(null, "Si è verificato un errore nell'invio del messaggio."));
+      return new BaseResponse(null, "Si è verificato un errore nell'invio del messaggio.");
     }
   }
 

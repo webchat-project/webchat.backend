@@ -41,11 +41,13 @@ module.exports = {
                     lastName: otherUser.lastName,
                     image: otherUser.thumbnail,
                     messages: c.messages.map(mess => {
+                      const date = new Date(mess.time).toLocaleTimeString();
                       return {
                         description: mess.description,
                         idSender: mess.idSender,
                         chatId: mess.chatId,
-                        time: new Date(mess.time).toLocaleTimeString().slice(0, 5)
+                        time: date.toLocaleTimeString().slice(0, 5),
+                        date: date.toLocaleDateString()
                       }
                     })
                   },
@@ -100,7 +102,7 @@ module.exports = {
         )
         , null)))
       .catch(err => res.status(400).json(new BaseResponse(null, err.message)))
-},
+  },
 
   deleteChat: async (req, res) => {
     try {

@@ -5,6 +5,7 @@ const http = require('http');
 const cors = require('cors');
 const { Server } = require('socket.io');
 const messageController = require('./controllers/messages')
+const userController = require('./controllers/users')
 require('dotenv').config();
 
 //routes
@@ -76,6 +77,9 @@ io.on("connection", (socket) => {
 
   console.log(`\nUser Connected: ${socket.id}`);
 
+  const jwt = socket.handshake.query['jwt'];
+
+  userController.setOnline(jwt, true)
 
   socket.on("joinChat", (data) => {
     socket.join(data); // data è il chatId
@@ -102,10 +106,8 @@ io.on("connection", (socket) => {
   socket.on("disconnect", () => {
 
     console.log(`User Disconnected: ${socket.id}`);
+
+    userController.setOnline(jwt, false)
+
   });
 });
-
-
-
-
-

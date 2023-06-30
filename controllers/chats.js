@@ -94,7 +94,8 @@ module.exports = {
               lastName: otherUser.lastName,
               image: otherUser.thumbnail,
               lastMessage: lastMessage.description,
-              lastMessageTime: lastMessage.time
+              lastMessageTime: lastMessage.time,
+              online: otherUser.online
             }
           })
         ).then(c =>

@@ -247,89 +247,147 @@ module.exports = {
     },
 
     postRequest: async (req, res) => {
-        // Primo utente: quello loggato
-        const user1Id = jwtTokenUtil.extractUserIdFromRequest(req);
-        // Secondo utente: quello specificato nella richiesta
-        const user2Id = req.body.userId;
 
-        const user1 = await User.findOne({ _id: user1Id })
-        const user2 = await User.findOne({ _id: user2Id })
+        try {
+            // Primo utente: quello loggato
+            const user1Id = jwtTokenUtil.extractUserIdFromRequest(req);
+            // Secondo utente: quello specificato nella richiesta
+            const user2Id = req.body.userId;
 
-        // Verifico che i 2 utenti non siano uguali
-        if (user1.equals(user2)) {
-            return res.status(422).json(new BaseResponse(null, 'Non puoi inviare una richiesta a te stesso!'))
-        }
+            const user1 = await User.findOne({ _id: user1Id })
+            const user2 = await User.findOne({ _id: user2Id })
 
-        // Verifico che non siano già amici
-        if (user1.contacts.filter(user => user2.equals(user)).length > 0) {
-            return res.status(422).json(new BaseResponse(null, 'Siete già in contatto!'))
-        }
+            // Verifico che i 2 utenti non siano uguali
+            if (user1.equals(user2)) {
+                return res.status(422).json(new BaseResponse(null, 'Non puoi inviare una richiesta a te stesso!'))
+            }
+
+            // Verifico che non siano già amici
+            if (user1.contacts.filter(user => user2.equals(user)).length > 0) {
+                return res.status(422).json(new BaseResponse(null, 'Siete già in contatto!'))
+            }
 
 
-        // L'attributo type della richiesta può essere send o accept
-        switch (req.body.type) {
+            // L'attributo type della richiesta può essere send, accept, reject e cancel
+            switch (req.body.type) {
 
-            case 'send':
+                case 'send':
 
-                // L'utente loggato (user1) invia una richiesta all'utente specificato nella richiesta (user2)
-                // Verifico che user1 non abbia già inviato una richiesta a user2 o viceversa
-                if (user1.requests.sent.includes(user2Id)) {
+                    // L'utente loggato (user1) invia una richiesta all'utente specificato nella richiesta (user2)
+                    // Verifico che user1 non abbia già inviato una richiesta a user2 o viceversa
+                    if (user1.requests.sent.includes(user2Id)) {
 
-                    return res.status(422).json(new BaseResponse(null, 'Hai già inviato una richiesta a questo utente!'))
+                        return res.status(422).json(new BaseResponse(null, 'Hai già inviato una richiesta a questo utente!'))
 
-                } else if (user1.requests.received.includes(user2Id)) {
+                    } else if (user1.requests.received.includes(user2Id)) {
 
-                    return res.status(422).json(new BaseResponse(null, 'Hai già ricevuto una richiesta da questo utente!'))
+                        return res.status(422).json(new BaseResponse(null, 'Hai già ricevuto una richiesta da questo utente!'))
 
-                } else {
+                    } else {
 
-                    user1.requests.sent.push(user2Id);      //aggiungo l'utente 2 nelle richieste inviata dell'utente 1
-                    await User.findByIdAndUpdate(user1Id, { requests: user1.requests })
-                    user2.requests.received.push(user1Id);  //aggiungo l'utente 1 nelle richieste ricevute dall'utente 2
-                    await User.findByIdAndUpdate(user2Id, { requests: user2.requests })
-                    res.json(new BaseResponse('Richiesta inviata!', null))
+                        user1.requests.sent.push(user2Id);      //aggiungo l'utente 2 nelle richieste inviata dell'utente 1
+                        await User.findByIdAndUpdate(user1Id, { requests: user1.requests })
+                        user2.requests.received.push(user1Id);  //aggiungo l'utente 1 nelle richieste ricevute dall'utente 2
+                        await User.findByIdAndUpdate(user2Id, { requests: user2.requests })
+                        res.json(new BaseResponse('Richiesta inviata!', null))
 
-                }
-                break;
+                    }
+                    break;
 
-            case 'accept':
-                // L'utente loggato (user1) accetta la richiesta dell'utente specificato nella richiesta (user2)
-                // Verifico di aver ricevuto una richiesta da user2
-                if (user1.requests.received.filter(async user => {
-                    const u = await User.findById(user);
-                    return u.equals(user2)
-                }).length === 0) {
+                case 'accept':
+                    // L'utente loggato (user1) accetta la richiesta dell'utente specificato nella richiesta (user2)
+                    // Verifico di aver ricevuto una richiesta da user2
+                    if (user1.requests.received.filter(async user => {
+                        const u = await User.findById(user);
+                        return u.equals(user2)
+                    }).length === 0) {
 
-                    res.status(422).json(new BaseResponse(null, 'Non puoi accettare una richiesta se non ne hai ricevuta una da questo utente!'))
+                        res.status(422).json(new BaseResponse(null, 'Non puoi accettare una richiesta se non ne hai ricevuta una da questo utente!'))
 
-                } else {
+                    } else {
 
-                    user1.requests.received = user1.requests.received.filter(el => el !== user2Id)
-                    user1.contacts.push(user2Id)
-                    user2.requests.sent = user2.requests.sent.filter(el => el !== user1Id)
-                    user2.contacts.push(user1Id)
-                    // Viene creata la chat fra i 2 contatti
-                    // Crea una nuova chat nel database
-                    const chat = await Chat.create({
-                        user1Id: user1._id,
-                        user2Id: user2._id,
-                        messages: []
-                    });
+                        // rimuovo user2 dalle richieste ricevute da user1
+                        user1.requests.received = user1.requests.received.filter(el => el !== user2Id)
+                        user1.contacts.push(user2Id)
+                        // rimuovo user1 dalle richieste inviate da user2
+                        user2.requests.sent = user2.requests.sent.filter(el => el !== user1Id)
+                        user2.contacts.push(user1Id)
+                        // Viene creata la chat fra i 2 contatti
+                        // Crea una nuova chat nel database
+                        const chat = await Chat.create({
+                            user1Id: user1._id,
+                            user2Id: user2._id,
+                            messages: []
+                        });
 
-                    // Aggiungi l'ID della chat al vettore 'chats' di entrambi gli utenti
-                    user1.chats.push(chat._id);
-                    user2.chats.push(chat._id);
+                        // Aggiungi l'ID della chat al vettore 'chats' di entrambi gli utenti
+                        user1.chats.push(chat._id);
+                        user2.chats.push(chat._id);
 
-                    // Salva le modifiche degli utenti nel database
-                    await User.findByIdAndUpdate(user1Id, { chats: user1.chats, requests: user1.requests, contacts: user1.contacts });
-                    await User.findByIdAndUpdate(user2Id, { chats: user2.chats, requests: user2.requests, contacts: user2.contacts });
+                        // Salva le modifiche degli utenti nel database
+                        await User.findByIdAndUpdate(user1Id, { chats: user1.chats, requests: user1.requests, contacts: user1.contacts });
+                        await User.findByIdAndUpdate(user2Id, { chats: user2.chats, requests: user2.requests, contacts: user2.contacts });
 
-                    res.json(new BaseResponse(`Request accepted! Now you and ${user2.firstName} ${user2.lastName} are friends!`, null))
-                }
-                break;
-            default:
-                res.status(422).json(new BaseResponse(null, 'Malformed request.'))
-                break;
+                        res.json(new BaseResponse(`Request accepted! Now you and ${user2.firstName} ${user2.lastName} are friends!`, null))
+                    }
+                    break;
+                case 'reject':
+                    // l'utente loggato rifiuta la richiesta inviatagli dall'utente specificato nella richiesta (user2)
+
+                    // Verifico di aver ricevuto una richiesta da user2
+                    if (user1.requests.received.filter(async user => {
+                        const u = await User.findById(user);
+                        return u.equals(user2)
+                    }).length === 0) {
+
+                        res.status(422).json(new BaseResponse(null, 'Non puoi rifiutare una richiesta se non ne hai ricevuta una da questo utente!'))
+
+                    } else {
+
+                        // Rimuovo user2 dalle richieste ricevute da user1
+                        user1.requests.received = user1.requests.received.filter(el => el !== user2Id)
+                        // Rimuovo user1 dalle richieste inviate da user2
+                        user2.requests.sent = user2.requests.sent.filter(el => el !== user1Id)
+
+                        // Salva le modifiche degli utenti nel database
+                        await User.findByIdAndUpdate(user1Id, { requests: user1.requests });
+                        await User.findByIdAndUpdate(user2Id, { requests: user2.requests });
+
+                        res.json(new BaseResponse(`Request rejected!`, null))
+
+                    }
+                    break;
+                case 'cancel':
+                    // l'utente loggato annulla la richiesta inviata all'utente specificato nella richiesta (user2)
+
+                    // Verifico di aver inviato una richiesta a user2
+                    if (user1.requests.sent.filter(async user => {
+                        const u = await User.findById(user);
+                        return u.equals(user2)
+                    }).length === 0) {
+
+                        res.status(422).json(new BaseResponse(null, 'Non puoi annullare una richiesta se non ne hai inviata una a questo utente!'))
+
+                    } else {
+
+                        // Rimuovo user2 dalle richieste inviate da user1
+                        user1.requests.sent = user1.requests.sent.filter(el => el !== user2Id)
+                        // Rimuovo user1 dalle richieste ricevute da user2
+                        user2.requests.received = user2.requests.received.filter(el => el !== user1Id)
+
+                        // Salva le modifiche degli utenti nel database
+                        await User.findByIdAndUpdate(user1Id, { requests: user1.requests });
+                        await User.findByIdAndUpdate(user2Id, { requests: user2.requests });
+
+                        res.json(new BaseResponse(`Request canceled!`, null))
+                    }
+                    break;
+                default:
+                    res.status(422).json(new BaseResponse(null, 'Malformed request.'))
+                    break;
+            }
+        } catch (error) {
+            return res.status(400).json(new BaseResponse(null, error.message))
         }
     },
 

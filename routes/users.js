@@ -15,9 +15,8 @@ router.post('/login', userController.login);
 // Google login
 router.post('/login/google', userController.googleLogin)
 
-// /users/list
-router.get('/list', userController.getAllUsers);
-//router.get('/:phoneNumber', userController.getUserByPhoneNumber);
+// /users/search
+router.get('/search', userController.searchUsers);
 
 // /users/profile get del profilo con nome cognome email immagine
 router.get('/profile', userController.getProfile);
@@ -33,9 +32,6 @@ router.post('/requests', userController.postRequest)
 
 // cancella un utente dalla lista dei propri contatti, e la relativa chat
 router.delete('/contacts/:userToDeleteId', userController.removeContact)
-
-///http://localhost:5000/user/:username
-//router.get('/:username', userController.getUserByUsername);
 
 
 

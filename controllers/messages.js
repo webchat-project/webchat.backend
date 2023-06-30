@@ -6,6 +6,7 @@ const BaseResponse = require('../utils/BaseResponse');
 
 module.exports = {
 
+  // chiamato solo dall'evento di sendMessage del socket
   createMessage: async (data) => {
     try {
       const senderId = jwtTokenUtil.extractUserIdFromJwtToken(data.jwtToken);

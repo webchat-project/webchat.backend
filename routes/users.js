@@ -32,7 +32,7 @@ router.get('/requests/list', userController.getRequests)
 router.post('/requests', userController.postRequest)
 
 // cancella un utente dalla lista dei propri contatti, e la relativa chat
-router.delete('/contacts', userController.removeContact)
+router.delete('/contacts/:userToDeleteId', userController.removeContact)
 
 ///http://localhost:5000/user/:username
 //router.get('/:username', userController.getUserByUsername);

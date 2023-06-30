@@ -6,7 +6,7 @@ const messageSchema = mongoose.Schema({
     description: String,
     idSender: { type: mongoose.Schema.Types.ObjectId, ref: "Users" },
     chatId: { type: mongoose.Schema.Types.ObjectId, ref: "Chats" },
-    time: Number
+    time: Number,
 });
 
 module.exports = mongoose.model("Messages", messageSchema);

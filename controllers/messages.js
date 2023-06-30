@@ -30,12 +30,15 @@ module.exports = {
 
       // Salva le modifiche della chat nel database
       await existingChat.save();
-      
+
+      const date = new Date(nuovoMessaggio.time)
+
       // Restituisci il messaggio appena creato come risposta
       return new BaseResponse({
         message: nuovoMessaggio.description,
         chatId: nuovoMessaggio.chatId,
-        time: new Date(nuovoMessaggio.time).toLocaleTimeString().slice(0,5)
+        time: date.toLocaleTimeString().slice(0, 5),
+        date: date.toLocaleDateString()
       }, null);
     } catch (error) {
       return new BaseResponse(null, "Si è verificato un errore nell'invio del messaggio.");

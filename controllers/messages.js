@@ -6,6 +6,7 @@ const BaseResponse = require('../utils/BaseResponse');
 
 module.exports = {
 
+  // chiamato solo dall'evento di sendMessage del socket
   createMessage: async (data) => {
     try {
       const senderId = jwtTokenUtil.extractUserIdFromJwtToken(data.jwtToken);
@@ -29,24 +30,11 @@ module.exports = {
 
       // Salva le modifiche della chat nel database
       await existingChat.save();
-
-      // Sposto la chat in alto sia nell'utente1 che nell'utente2
-      /*const user1 = await User.findById(existingChat.user1Id);
-      const user2 = await User.findById(existingChat.user2Id);
-
-      let chat = user1.chats.splice(user1.chats.indexOf(existingChat._id), 1)[0];
-      user1.chats.unshift(chat);
-
-      chat = user2.chats.splice(user2.chats.indexOf(existingChat._id), 1)[0];
-      user2.chats.unshift(chat)
-
-      // Salvo i 2 utenti
-      await user1.save();
-      await user2.save();*/
-
+      
       // Restituisci il messaggio appena creato come risposta
       return new BaseResponse({
         message: nuovoMessaggio.description,
+        chatId: nuovoMessaggio.chatId,
         time: new Date(nuovoMessaggio.time).toLocaleTimeString().slice(0,5)
       }, null);
     } catch (error) {

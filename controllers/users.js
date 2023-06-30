@@ -140,11 +140,13 @@ module.exports = {
 
     },
 
-    getAllUsers: (req, res) => {
+    searchUsers: (req, res) => {
         const loggedUser = jwtTokenUtil.extractUserIdFromRequest(req)
-        User.find().populate('thumbnail')
+        const queryString = req.query.queryString;
+        const regex = new RegExp(queryString, 'i') // i for case insensitive
+        User.find({ email: { $regex: regex } }).populate('thumbnail')
             .then(user => res.json(new BaseResponse(
-                user.filter(us => !us.equals(loggedUser))
+                user.filter(us => !us.equals(loggedUser)) //per non ritornare anche l'utente loggato
                     .map(u => {
                         if (!u.equals(loggedUser)) {
                             return {
@@ -330,7 +332,7 @@ module.exports = {
                 break;
         }
     },
-    
+
     removeContact: async (req, res) => {
 
         try {

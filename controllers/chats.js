@@ -41,7 +41,7 @@ module.exports = {
                     lastName: otherUser.lastName,
                     image: otherUser.thumbnail,
                     messages: c.messages.map(mess => {
-                      const date = new Date(mess.time).toLocaleTimeString();
+                      const date = new Date(mess.time);
                       return {
                         description: mess.description,
                         idSender: mess.idSender,

@@ -428,5 +428,17 @@ module.exports = {
         } catch (error) {
             return res.status(400).json(new BaseResponse(null, error.message))
         }
+    },
+    setOnline: async (jwt, status) => {
+
+        // Estrae l'userId dal token 
+        const userId = jwtTokenUtil.extractUserIdFromJwtToken(jwt);
+        if(!userId){
+            return;
+        }
+
+        // Trova l'utente e modifica lo status
+        await User.findByIdAndUpdate(userId, { online: status });
+
     }
 };

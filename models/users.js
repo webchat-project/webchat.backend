@@ -39,6 +39,10 @@ const userSchema = mongoose.Schema({
             sent: [],       //array di id di utenti a cui l'utente ha inviato una richiesta
             received: []    //array di id di utenti da cui l'utente ha ricevuto una richiesta
         }
+    },
+    online: {
+        type: Boolean,
+        default: false
     }
 
 });

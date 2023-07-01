@@ -17,7 +17,7 @@ const messagesRouter = require('./routes/messages');
 
 // Utils
 const jwtTokenUtil = require('./auth/jwtTokenUtil');
-const socketUtil = require('./auth/socketUtil');
+const socketUtil = require('./utils/socketUtil');
 require('dotenv').config();
 
 

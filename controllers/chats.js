@@ -43,17 +43,35 @@ module.exports = {
                     firstName: otherUser.firstName,
                     lastName: otherUser.lastName,
                     image: otherUser.thumbnail,
-                    lastAccess: otherUser.online? -1 : otherUser.lastSeen,
+                    lastAccess: otherUser.online ? -1 : otherUser.lastSeen,
                     messages: c.messages.map(mess => {
 
-                      const decryptedBytes = CryptoJS.AES.decrypt(mess.description, process.env.SECRET_KEY);
-                      const decryptedText =  decryptedBytes.toString(CryptoJS.enc.Utf8);
-
-                      return {
-                        description: decryptedText,
-                        idSender: mess.idSender,
-                        chatId: mess.chatId,
-                        time: mess.time
+                      if (mess.description) {
+                        const decryptedBytes = CryptoJS.AES.decrypt(mess.description, process.env.SECRET_KEY);
+                        const decryptedText = decryptedBytes.toString(CryptoJS.enc.Utf8);
+                        if (mess.image) {
+                          return {
+                            description: decryptedText,
+                            image: mess.image,
+                            idSender: mess.idSender,
+                            chatId: mess.chatId,
+                            time: mess.time
+                          }
+                        } else {
+                          return {
+                            description: decryptedText,
+                            idSender: mess.idSender,
+                            chatId: mess.chatId,
+                            time: mess.time
+                          }
+                        }
+                      } else {
+                        return {
+                          image: mess.image,
+                          idSender: mess.idSender,
+                          chatId: mess.chatId,
+                          time: mess.time
+                        }
                       }
                     })
                   },
@@ -94,8 +112,20 @@ module.exports = {
             const otherUser = chat.user1Id.equals(user) ? chat.user2Id : chat.user1Id;
             const lastMessage = await Messages.findById(chat.messages[0])
 
-            const decryptedBytes = CryptoJS.AES.decrypt(lastMessage.description, process.env.SECRET_KEY);
-            const decryptedText =  decryptedBytes.toString(CryptoJS.enc.Utf8);
+            if (lastMessage.description) {
+              const decryptedBytes = CryptoJS.AES.decrypt(lastMessage.description, process.env.SECRET_KEY);
+              const decryptedText = decryptedBytes.toString(CryptoJS.enc.Utf8);
+              return {
+                chatId: chat._id,
+                userId: otherUser._id,
+                firstName: otherUser.firstName,
+                lastName: otherUser.lastName,
+                image: otherUser.thumbnail,
+                lastMessage: decryptedText,
+                lastMessageTime: lastMessage.time,
+                online: otherUser.online
+              }
+            }
 
             return {
               chatId: chat._id,
@@ -103,7 +133,7 @@ module.exports = {
               firstName: otherUser.firstName,
               lastName: otherUser.lastName,
               image: otherUser.thumbnail,
-              lastMessage: decryptedText,
+              lastMessage: '📷Foto',
               lastMessageTime: lastMessage.time,
               online: otherUser.online
             }
@@ -117,15 +147,30 @@ module.exports = {
 
   deleteChat: async (req, res) => {
     try {
-      const { chatId } = req.params; // ID della chat da cancellare
+
+      // Id della chat da cancellare
+      const { chatId } = req.params;
+      const userId = jwtTokenUtil.extractUserIdFromRequest(req);
 
       // Trova la chat nel database
       const chat = await Chat.findById(chatId);
-      if (!chat) {
-        return res.status(404).json({ error: 'Chat non trovata.' });
+
+      // Verifica che l'utente faccia parte di quella chat
+      if (chat.user1Id !== userId && chat.user2Id !== userId) {
+        return res.status(422).json(new BaseResponse(null, 'Non puoi eliminare messaggi una chat di cui non fai parte!'));
       }
-      await Chat.findByIdAndRemove(chat)
-      return res.status(200).json(new BaseResponse('La chat è stata rimossa con successo.', null));
+
+      if (!chat) {
+        return res.status(422).json(new BaseResponse(null, 'Non puoi eliminare messaggi in una chat che non esiste!'));
+      }
+
+      Chat.findByIdAndUpdate(chatId, { messages: [] })
+
+      // Rimozione entità messaggi
+      // todo
+
+      return res.status(200).json(new BaseResponse('Messaggi rimossi con successo.', null));
+
     } catch (error) {
 
       return res.status(400).json(new BaseResponse(null, error.message));

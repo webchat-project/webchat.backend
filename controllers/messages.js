@@ -4,10 +4,7 @@ const User = require('../models/users')
 const jwtTokenUtil = require('../auth/jwtTokenUtil');
 const BaseResponse = require('../utils/BaseResponse');
 const CryptoJS = require('crypto-js');
-
-
-
-
+const imagesUtils = require('../utils/imagesUtils');
 
 
 module.exports = {
@@ -23,16 +20,47 @@ module.exports = {
         return new BaseResponse(null, 'Chat inesistente!');
       }
 
-      const ciphertext = CryptoJS.AES.encrypt(data.description, process.env.SECRET_KEY).toString();
+      let nuovoMessaggio;
 
+      if (data.image) {
 
-      // Crea un nuovo messaggio
-      const nuovoMessaggio = await Messages.create({
-        description: ciphertext,
-        idSender: senderId,
-        chatId: data.chatId,
-        time: new Date()
-      });
+        // Processamento immagine
+        const base64String = data.image.substring(data.image.indexOf(',') + 1)
+        const imageBuffer = { buffer: Buffer.from(base64String, 'base64'), mimetype: 'image/jpeg' }
+        const image = await imagesUtils.generateImage(imageBuffer)
+
+        if (data.description) {
+
+          const ciphertext = CryptoJS.AES.encrypt(data.description, process.env.SECRET_KEY).toString();
+
+          // Crea un nuovo messaggio con foto e descrizione
+          nuovoMessaggio = await Messages.create({
+            description: ciphertext,
+            image: image,
+            idSender: senderId,
+            chatId: data.chatId,
+            time: new Date()
+          });
+        }
+
+        // Crea un nuovo messaggio con la sola foto
+        nuovoMessaggio = await Messages.create({
+          image: image,
+          idSender: senderId,
+          chatId: data.chatId,
+          time: new Date()
+        });
+
+      } else {
+
+        // Crea un nuovo messaggio con la sola descrizione
+        nuovoMessaggio = await Messages.create({
+          description: ciphertext,
+          idSender: senderId,
+          chatId: data.chatId,
+          time: new Date()
+        });
+      }
 
       // Aggiungi il messaggio alla chat
       existingChat.messages.unshift(nuovoMessaggio);
@@ -41,11 +69,12 @@ module.exports = {
       await existingChat.save();
 
       const decryptedBytes = CryptoJS.AES.decrypt(nuovoMessaggio.description, process.env.SECRET_KEY);
-      const decryptedText =  decryptedBytes.toString(CryptoJS.enc.Utf8);
+      const decryptedText = decryptedBytes.toString(CryptoJS.enc.Utf8);
 
       // Restituisci il messaggio appena creato come risposta
       return new BaseResponse({
         message: decryptedText,
+        image: nuovoMessaggio.image,
         chatId: nuovoMessaggio.chatId,
         time: nuovoMessaggio.time
       }, null);

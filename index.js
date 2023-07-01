@@ -10,11 +10,6 @@ const cors = require('cors');
 // Socket IO
 const { Server } = require('socket.io');
 
-// Controllers
-const messageController = require('./controllers/messages')
-const userController = require('./controllers/users')
-require('dotenv').config();
-
 // Routes
 const userRouter = require('./routes/users');
 const chatsRouter = require('./routes/chats');
@@ -22,7 +17,9 @@ const messagesRouter = require('./routes/messages');
 
 // Utils
 const jwtTokenUtil = require('./auth/jwtTokenUtil');
-const BaseResponse = require('./utils/BaseResponse');
+const socketUtil = require('./auth/socketUtil');
+require('dotenv').config();
+
 
 /**
  * CONNECTIONS
@@ -87,39 +84,4 @@ const io = new Server(server, {
 });
 
 // Evento di connessione
-io.on("connection", (socket) => {
-
-  console.log(`\nUser Connected: ${socket.id}`);
-
-  const jwt = socket.handshake.query['jwt'];
-
-  userController.setOnline(jwt, true)
-
-  socket.on("joinChat", (data) => {
-    socket.join(data); // data è il chatId
-    console.log(`User with ID: ${socket.id} joined chat ${data} `);
-
-  });
-
-  // Evento di invio di un messaggio
-  socket.on("sendMessage", async (data) => {
-
-    let response = jwtTokenUtil.verifyJWTTokenSocket(data.jwtToken)
-
-    if (!response.error) {
-      response = await messageController.createMessage(data)
-    }
-
-    socket.to(data.chatId).emit("receivedMessage", response)
-
-  });
-
-  // Evento di disconnessione dal server
-  socket.on("disconnect", () => {
-
-    console.log(`User Disconnected: ${socket.id}`);
-
-    userController.setOnline(jwt, false)
-
-  });
-});
+io.on("connection", socketUtil.connection);

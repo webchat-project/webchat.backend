@@ -44,18 +44,15 @@ module.exports = {
                     lastName: otherUser.lastName,
                     image: otherUser.thumbnail,
                     messages: c.messages.map(mess => {
-                      const date = new Date(mess.time);
 
                       const decryptedBytes = CryptoJS.AES.decrypt(mess.description, process.env.SECRET_KEY);
                       const decryptedText =  decryptedBytes.toString(CryptoJS.enc.Utf8);
-
 
                       return {
                         description: decryptedText,
                         idSender: mess.idSender,
                         chatId: mess.chatId,
-                        time: date.toLocaleTimeString().slice(0, 5),
-                        date: date.toLocaleDateString()
+                        time: mess.time
                       }
                     })
                   },

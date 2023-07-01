@@ -5,7 +5,7 @@ module.exports = {
 
     generateImages: async (file) => {
 
-        const imageFile = await sharp(file.buffer).resize(1000,1000).toBuffer();
+        const imageFile = await sharp(file.buffer).resize(1000, 1000).toBuffer();
 
         const image = await Images.create({ data: imageFile, contentType: file.mimetype })
 
@@ -18,7 +18,7 @@ module.exports = {
 
     generateImage: async (file) => {
 
-        const imageFile = await sharp(file.buffer).resize(1000,1000).toBuffer();
+        const imageFile = await sharp(file.buffer).resize(500, null).toBuffer();
 
         return { data: imageFile, contentType: file.mimetype }
 

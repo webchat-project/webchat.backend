@@ -156,7 +156,8 @@ module.exports = {
       const chat = await Chat.findById(chatId);
 
       // Verifica che l'utente faccia parte di quella chat
-      if (chat.user1Id !== userId && chat.user2Id !== userId) {
+      const user = await User.findById(userId);
+      if (!user.equals(chat.user1Id) && !user.equals(chat.user2Id)) {
         return res.status(422).json(new BaseResponse(null, 'Non puoi eliminare messaggi una chat di cui non fai parte!'));
       }
 
@@ -164,7 +165,7 @@ module.exports = {
         return res.status(422).json(new BaseResponse(null, 'Non puoi eliminare messaggi in una chat che non esiste!'));
       }
 
-      Chat.findByIdAndUpdate(chatId, { messages: [] })
+      await Chat.findByIdAndUpdate(chatId, { messages: [] })
 
       // Rimozione entità messaggi
       // todo

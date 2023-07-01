@@ -9,6 +9,7 @@ router.get('/list', chatController.getUserChats);
 // /chats/:user2Id get lista messaggi (se esiste la chat), altrimenti crea la chat (con info contatto (immagine originale))
 router.get('/:chatId', chatController.getUserChat)
 
+// /chats/:chatId
 router.delete('/:chatId', chatController.deleteChat)
 
 

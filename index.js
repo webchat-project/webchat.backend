@@ -1,27 +1,32 @@
+/**
+ * IMPORTS
+ */
+
 const express = require('express');
-const mongoose = require('mongoose'); // interagisce con il moongo db server
-const app = express();
+const mongoose = require('mongoose');
 const http = require('http');
 const cors = require('cors');
+
+// Socket IO
 const { Server } = require('socket.io');
+
+// Controllers
 const messageController = require('./controllers/messages')
 const userController = require('./controllers/users')
 require('dotenv').config();
 
-//routes
+// Routes
 const userRouter = require('./routes/users');
 const chatsRouter = require('./routes/chats');
 const messagesRouter = require('./routes/messages');
+
+// Utils
 const jwtTokenUtil = require('./auth/jwtTokenUtil');
 const BaseResponse = require('./utils/BaseResponse');
 
-//senza questa stringa, il metodo POST di qualsiasi controller non funziona, perché non vengono riconosciuti i JSON
-app.use(cors());
-app.use(express.json());
-
-// Server
-const server = http.createServer(app);
-server.listen(process.env.PORT, () => console.log(`WebChat Server is running on port ${process.env.PORT}...`));
+/**
+ * CONNECTIONS
+ */
 
 // MongoDB
 const db = mongoose.connection;
@@ -31,6 +36,19 @@ mongoose.connect(process.env.MONGO_URL, {
 });
 db.once("open", () => { console.log("Accesso al database effettuato..."); });
 
+// Server
+const app = express();
+const server = http.createServer(app);
+server.listen(process.env.PORT, () => console.log(`WebChat Server is running on port ${process.env.PORT}...`));
+
+
+/**
+ * MIDDLEWARES
+ */
+
+// Middlewares per la gestione dei CORS e delle risposte
+app.use(cors());
+app.use(express.json());
 
 // Middleware di autenticazione
 app.use((req, res, next) => {
@@ -39,7 +57,7 @@ app.use((req, res, next) => {
     return next();
   }
 
-  //middleware di verifica del token
+  // Middleware di verifica del token
   jwtTokenUtil.verifyJWTToken(req, res, next);
 
 })
@@ -57,22 +75,18 @@ app.use('/chats', chatsRouter)
 app.use('/messages', messagesRouter)
 
 
-
-
-
+/**
+ * SOCKET IO
+ */
 
 const io = new Server(server, {
   cors: {
-    origin: "http://localhost:5001", //url del react app
+    origin: "http://localhost:3000", //url del react app
     methods: ["POST", "PUT", "GET", "DELETE"]
   }
 });
 
-
-
-
-
-//socket io funziona tramite gli eventi
+// Evento di connessione
 io.on("connection", (socket) => {
 
   console.log(`\nUser Connected: ${socket.id}`);
@@ -87,9 +101,8 @@ io.on("connection", (socket) => {
 
   });
 
+  // Evento di invio di un messaggio
   socket.on("sendMessage", async (data) => {
-
-    //data = { description: input, chatId: userData.chatId, jwtToken: userData.jwt }
 
     let response = jwtTokenUtil.verifyJWTTokenSocket(data.jwtToken)
 
@@ -101,8 +114,7 @@ io.on("connection", (socket) => {
 
   });
 
-
-  //disconnessione dal server
+  // Evento di disconnessione dal server
   socket.on("disconnect", () => {
 
     console.log(`User Disconnected: ${socket.id}`);

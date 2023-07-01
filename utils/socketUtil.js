@@ -18,9 +18,16 @@ module.exports = {
         userController.setOnline(jwt, true)
 
         socket.on("joinChat", (data) => {
-            socket.join(data); // data è il chatId
-            console.log(`User with ID: ${socket.id} joined chat ${data} `);
+
+            // Se era connesso ad una stanza si disconnette
+            if (data.previousChatId) {
+                socket.leave(data.previousChatId)
+                console.log(`User with ID: ${socket.id} left chat ${data.previousChatId}`);
+            }
+            socket.join(data.id);
+            console.log(`User with ID: ${socket.id} joined chat ${data.id}`);
         });
+
 
         // Evento di invio di un messaggio
         socket.on("sendMessage", async (data, callback) => {

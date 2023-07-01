@@ -81,7 +81,7 @@ app.use('/messages', messagesRouter)
 
 const io = new Server(server, {
   cors: {
-    origin: "http://localhost:3000", //url del react app
+    origin: "http://localhost:5001",
     methods: ["POST", "PUT", "GET", "DELETE"]
   }
 });

@@ -43,6 +43,7 @@ module.exports = {
                     firstName: otherUser.firstName,
                     lastName: otherUser.lastName,
                     image: otherUser.thumbnail,
+                    lastAccess: otherUser.online? -1 : otherUser.lastSeen,
                     messages: c.messages.map(mess => {
 
                       const decryptedBytes = CryptoJS.AES.decrypt(mess.description, process.env.SECRET_KEY);

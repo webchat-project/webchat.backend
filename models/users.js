@@ -44,6 +44,10 @@ const userSchema = mongoose.Schema({
     online: {
         type: Boolean,
         default: false
+    },
+    lastSeen: {
+        type: Number,
+        default: new Date().getTime()
     }
 
 });

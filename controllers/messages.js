@@ -40,18 +40,14 @@ module.exports = {
       // Salva le modifiche della chat nel database
       await existingChat.save();
 
-      const date = new Date(nuovoMessaggio.time)
-
       const decryptedBytes = CryptoJS.AES.decrypt(nuovoMessaggio.description, process.env.SECRET_KEY);
       const decryptedText =  decryptedBytes.toString(CryptoJS.enc.Utf8);
-
 
       // Restituisci il messaggio appena creato come risposta
       return new BaseResponse({
         message: decryptedText,
         chatId: nuovoMessaggio.chatId,
-        time: date.toLocaleTimeString().slice(0, 5),
-        date: date.toLocaleDateString()
+        time: nuovoMessaggio.time
       }, null);
     } catch (error) {
       return new BaseResponse(null, "Si è verificato un errore nell'invio del messaggio.");

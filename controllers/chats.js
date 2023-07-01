@@ -3,6 +3,8 @@ const Chat = require("../models/chats");
 const User = require("../models/users");
 const Messages = require("../models/messages");
 const BaseResponse = require("../utils/BaseResponse");
+const CryptoJS = require('crypto-js');
+
 
 
 module.exports = {
@@ -34,6 +36,7 @@ module.exports = {
               const user1 = await User.findById(jwtTokenUtil.extractUserIdFromRequest(req));
               if (chat.user1Id.equals(user1) || chat.user2Id.equals(user1)) {
                 const otherUser = (c.user1Id.equals(user1) ? c.user2Id : c.user1Id);
+
                 return res.json(new BaseResponse(
                   {
                     chatId: c._id,
@@ -42,8 +45,13 @@ module.exports = {
                     image: otherUser.thumbnail,
                     messages: c.messages.map(mess => {
                       const date = new Date(mess.time);
+
+                      const decryptedBytes = CryptoJS.AES.decrypt(mess.description, process.env.SECRET_KEY);
+                      const decryptedText =  decryptedBytes.toString(CryptoJS.enc.Utf8);
+
+
                       return {
-                        description: mess.description,
+                        description: decryptedText,
                         idSender: mess.idSender,
                         chatId: mess.chatId,
                         time: date.toLocaleTimeString().slice(0, 5),
@@ -87,13 +95,17 @@ module.exports = {
           .map(async chat => {
             const otherUser = chat.user1Id.equals(user) ? chat.user2Id : chat.user1Id;
             const lastMessage = await Messages.findById(chat.messages[0])
+
+            const decryptedBytes = CryptoJS.AES.decrypt(lastMessage.description, process.env.SECRET_KEY);
+            const decryptedText =  decryptedBytes.toString(CryptoJS.enc.Utf8);
+
             return {
               chatId: chat._id,
               userId: otherUser._id,
               firstName: otherUser.firstName,
               lastName: otherUser.lastName,
               image: otherUser.thumbnail,
-              lastMessage: lastMessage.description,
+              lastMessage: decryptedText,
               lastMessageTime: lastMessage.time,
               online: otherUser.online
             }

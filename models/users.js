@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const Chats = require('./chats');
 const Images = require('./images')
 
+
 const userSchema = mongoose.Schema({
 
     firstName: {

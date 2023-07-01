@@ -77,6 +77,7 @@ app.use('/messages', messagesRouter)
  */
 
 const io = new Server(server, {
+  maxHttpBufferSize: 15 * 1024 * 1024,
   cors: {
     origin: "http://localhost:5001",
     methods: ["POST", "PUT", "GET", "DELETE"]

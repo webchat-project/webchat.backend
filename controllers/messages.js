@@ -70,16 +70,35 @@ module.exports = {
       // Salva le modifiche della chat nel database
       await existingChat.save();
 
-      const decryptedBytes = CryptoJS.AES.decrypt(nuovoMessaggio.description, process.env.SECRET_KEY);
-      const decryptedText = decryptedBytes.toString(CryptoJS.enc.Utf8);
+      if (nuovoMessaggio.description) {
 
-      // Restituisci il messaggio appena creato come risposta
+        const decryptedBytes = CryptoJS.AES.decrypt(nuovoMessaggio.description, process.env.SECRET_KEY);
+        const decryptedText = decryptedBytes.toString(CryptoJS.enc.Utf8);
+
+        if (nuovoMessaggio.image) {
+          // Restituisci il messaggio appena creato come risposta (descrizione + immagine)
+          return new BaseResponse({
+            message: decryptedText,
+            image: nuovoMessaggio.image,
+            chatId: nuovoMessaggio.chatId,
+            time: nuovoMessaggio.time
+          }, null);
+        }
+
+        // Restituisci il messaggio appena creato come risposta (solo descrizione)
+        return new BaseResponse({
+          message: decryptedText,
+          chatId: nuovoMessaggio.chatId,
+          time: nuovoMessaggio.time
+        }, null);
+      }
+      // Restituisci il messaggio appena creato come risposta (solo foto)
       return new BaseResponse({
-        message: decryptedText,
         image: nuovoMessaggio.image,
         chatId: nuovoMessaggio.chatId,
         time: nuovoMessaggio.time
       }, null);
+
     } catch (error) {
       return new BaseResponse(null, "Si è verificato un errore nell'invio del messaggio.");
     }

@@ -3,6 +3,12 @@ const Messages = require('../models/messages')
 const User = require('../models/users')
 const jwtTokenUtil = require('../auth/jwtTokenUtil');
 const BaseResponse = require('../utils/BaseResponse');
+const CryptoJS = require('crypto-js');
+
+
+
+
+
 
 module.exports = {
 
@@ -17,9 +23,12 @@ module.exports = {
         return new BaseResponse(null, 'Chat inesistente!');
       }
 
+      const ciphertext = CryptoJS.AES.encrypt(data.description, process.env.SECRET_KEY).toString();
+
+
       // Crea un nuovo messaggio
       const nuovoMessaggio = await Messages.create({
-        description: data.description,
+        description: ciphertext,
         idSender: senderId,
         chatId: data.chatId,
         time: new Date()
@@ -33,9 +42,13 @@ module.exports = {
 
       const date = new Date(nuovoMessaggio.time)
 
+      const decryptedBytes = CryptoJS.AES.decrypt(nuovoMessaggio.description, process.env.SECRET_KEY);
+      const decryptedText =  decryptedBytes.toString(CryptoJS.enc.Utf8);
+
+
       // Restituisci il messaggio appena creato come risposta
       return new BaseResponse({
-        message: nuovoMessaggio.description,
+        message: decryptedText,
         chatId: nuovoMessaggio.chatId,
         time: date.toLocaleTimeString().slice(0, 5),
         date: date.toLocaleDateString()

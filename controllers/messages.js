@@ -53,6 +53,8 @@ module.exports = {
 
       } else {
 
+        const ciphertext = CryptoJS.AES.encrypt(data.description, process.env.SECRET_KEY).toString();
+
         // Crea un nuovo messaggio con la sola descrizione
         nuovoMessaggio = await Messages.create({
           description: ciphertext,

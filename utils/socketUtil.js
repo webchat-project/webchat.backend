@@ -29,28 +29,42 @@ module.exports = {
             let response = jwtTokenUtil.verifyJWTTokenSocket(data.jwtToken)
 
             if (!response.error) {
-                // Carica l'immagine
-                upload.single('image')(data, null, async (err) => {
+                if (data.image) {
+                    // Carica l'immagine
+                    upload.single('image')(data, null, async (err) => {
 
-                    // Se non ci sono errori nel caricamento dell'immagine, genera il messaggio
-                    if (!err) {
-                        response = await messageController.createMessage(data);
-                        if (!response.error) {
-                            // Se non ci sono errori nella generazione del messaggio, emette l'evento di ricezione per l'altro utente della chat
-                            socket.to(data.chatId).emit("receivedMessage", response)
-                            // Risponde all'utente che ha inviato il messaggio per informarlo del corretto invio del messaggio
-                            callback(new BaseResponse(null, null))
+                        // Se non ci sono errori nel caricamento dell'immagine, genera il messaggio
+                        if (!err) {
+                            response = await messageController.createMessage(data);
+                            if (!response.error) {
+                                // Se non ci sono errori nella generazione del messaggio, emette l'evento di ricezione per l'altro utente della chat
+                                socket.to(data.chatId).emit("receivedMessage", response)
+                                // Risponde all'utente che ha inviato il messaggio per informarlo del corretto invio del messaggio
+                                callback(new BaseResponse(null, null))
+                            } else {
+                                // Non inviare il messaggio all'altro utente
+                                // Risponde all'utente che ha inviato il messaggio per informarlo dell'errato invio del messaggio
+                                callback(new BaseResponse(null, response.error))
+                            }
                         } else {
                             // Non inviare il messaggio all'altro utente
                             // Risponde all'utente che ha inviato il messaggio per informarlo dell'errato invio del messaggio
                             callback(new BaseResponse(null, response.error))
                         }
+                    })
+                } else {
+                    response = await messageController.createMessage(data);
+                    if (!response.error) {
+                        // Se non ci sono errori nella generazione del messaggio, emette l'evento di ricezione per l'altro utente della chat
+                        socket.to(data.chatId).emit("receivedMessage", response)
+                        // Risponde all'utente che ha inviato il messaggio per informarlo del corretto invio del messaggio
+                        callback(new BaseResponse(null, null))
                     } else {
                         // Non inviare il messaggio all'altro utente
                         // Risponde all'utente che ha inviato il messaggio per informarlo dell'errato invio del messaggio
                         callback(new BaseResponse(null, response.error))
                     }
-                })
+                }
             } else {
                 // Non inviare il messaggio all'altro utente
                 // Risponde all'utente che ha inviato il messaggio per informarlo dell'errato invio del messaggio

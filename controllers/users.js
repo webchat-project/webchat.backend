@@ -429,7 +429,7 @@ module.exports = {
             return res.status(400).json(new BaseResponse(null, error.message))
         }
     },
-    
+
     setOnline: async (jwt, status) => {
 
         // Estrae l'userId dal token 
@@ -446,5 +446,30 @@ module.exports = {
             await User.findByIdAndUpdate(userId, { online: status, lastSeen: new Date().getTime() });
         }
 
+    },
+
+    updateProfileImage: async (req, res) => {
+
+        try {
+
+            const userId = jwtTokenUtil.extractUserIdFromRequest(req);
+
+            if (req.body.image === '/profile.png') {
+                req.body.image = process.env.PROFILE_PNG
+            }
+
+            const base64String = req.body.image.substring(req.body.image.indexOf(',') + 1)
+            const imageBuffer = { buffer: Buffer.from(base64String, 'base64'), mimetype: 'image/jpeg' }
+            const [image, thumbnail] = await imagesUtils.generateImages(imageBuffer)
+
+            await User.findByIdAndUpdate(userId, { image: image, thumbnail: thumbnail })
+
+            return res.json(new BaseResponse(null, null))
+
+        } catch (error) {
+
+            return res.status(400).json(new BaseResponse(null, error.message))
+
+        }
     }
 };

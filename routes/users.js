@@ -30,6 +30,8 @@ router.get('/requests/list', userController.getRequests)
 // invia richiesta e accetta richiesta
 router.post('/requests', userController.postRequest)
 
+router.put('/profile', upload.single('image'), userController.updateProfileImage)
+
 // cancella un utente dalla lista dei propri contatti, e la relativa chat
 router.delete('/contacts/:userToDeleteId', userController.removeContact)
 

@@ -41,15 +41,16 @@ module.exports = {
             chatId: data.chatId,
             time: new Date()
           });
-        }
+        } else {
 
-        // Crea un nuovo messaggio con la sola foto
-        nuovoMessaggio = await Messages.create({
-          image: image,
-          idSender: senderId,
-          chatId: data.chatId,
-          time: new Date()
-        });
+          // Crea un nuovo messaggio con la sola foto
+          nuovoMessaggio = await Messages.create({
+            image: image,
+            idSender: senderId,
+            chatId: existingChat._id,
+            time: new Date()
+          });
+        }
 
       } else {
 
@@ -80,7 +81,7 @@ module.exports = {
           return new BaseResponse({
             message: decryptedText,
             image: nuovoMessaggio.image,
-            chatId: nuovoMessaggio.chatId,
+            chatId: `${existingChat._id}`,
             time: nuovoMessaggio.time
           }, null);
         }
@@ -88,14 +89,14 @@ module.exports = {
         // Restituisci il messaggio appena creato come risposta (solo descrizione)
         return new BaseResponse({
           message: decryptedText,
-          chatId: nuovoMessaggio.chatId,
+          chatId: existingChat._id,
           time: nuovoMessaggio.time
         }, null);
       }
       // Restituisci il messaggio appena creato come risposta (solo foto)
       return new BaseResponse({
         image: nuovoMessaggio.image,
-        chatId: nuovoMessaggio.chatId,
+        chatId: `${existingChat._id}`,
         time: nuovoMessaggio.time
       }, null);
 

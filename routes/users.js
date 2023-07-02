@@ -7,35 +7,26 @@ const multerStorage = multer.memoryStorage();
 const upload = multer({ storage: multerStorage, limits: { fileSize: 15 * 1024 * 1024, files: 1, fieldSize: 15 * 1024 * 1024 } });
 
 
-
-//creazione dell'utente
-router.post('/signup', upload.single('image'), userController.createUser);
-router.post('/login', userController.login);
-
-// Google login
-router.post('/login/google', userController.googleLogin)
-
-// /users/search
+// Ricerca degli utenti registrati sulla piattaforma
 router.get('/search', userController.searchUsers);
 
-// /users/profile get del profilo con nome cognome email immagine
+// Get del profilo dell'utente loggato
 router.get('/profile', userController.getProfile);
 
-// /users/contacts/list get lista contatti (id, immagine, nome, cognome)
+// Get lista contatti dell'utente loggato
 router.get('/contacts/list', userController.getContactsList)
 
-// /users/requests get richieste dell'utente e tipo (ricevuta/inviata) 
+// Get richieste dell'utente loggato e tipo (ricevuta/inviata) 
 router.get('/requests/list', userController.getRequests)
 
-// invia richiesta e accetta richiesta
+// Invia, accetta, rifiuta o annulla una richiesta da/verso un altro contatto
 router.post('/requests', userController.postRequest)
 
+// Modifica immagine profilo
 router.put('/profile', upload.single('image'), userController.updateProfileImage)
 
-// cancella un utente dalla lista dei propri contatti, e la relativa chat
+// Cancella un utente dalla lista dei propri contatti, e la relativa chat
 router.delete('/contacts/:userToDeleteId', userController.removeContact)
-
-
 
 
 module.exports = router;

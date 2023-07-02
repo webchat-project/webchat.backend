@@ -1,11 +1,9 @@
 const BaseResponse = require("./BaseResponse");
 const userController = require("../controllers/users");
 const messageController = require("../controllers/messages")
-const jwtTokenUtil = require("../auth/jwtTokenUtil");
+const jwtTokenUtil = require("./jwtTokenUtil");
 const multer = require('multer');
 const multerStorage = multer.memoryStorage();
-const upload = multer({ storage: multerStorage, limits: { fileSize: 15 * 1024 * 1024, files: 1, fieldSize: 15 * 1024 * 1024 } });
-
 
 module.exports = {
 

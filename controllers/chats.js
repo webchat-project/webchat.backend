@@ -1,4 +1,4 @@
-const jwtTokenUtil = require("../auth/jwtTokenUtil");
+const jwtTokenUtil = require("../utils/jwtTokenUtil");
 const Chat = require("../models/chats");
 const User = require("../models/users");
 const Messages = require("../models/messages");
@@ -9,10 +9,9 @@ const CryptoJS = require('crypto-js');
 
 module.exports = {
 
-  // get di una singola chat, con nome, cognome e immagine dell'altro utente e lista dei messaggi
   getUserChat: async (req, res) => {
 
-    // Trovo la chat con id specificato nell'url
+    // Trova la chat con id specificato nell'url
     Chat.findById(req.params.chatId)
       .then(
         async chat => {
@@ -88,7 +87,6 @@ module.exports = {
 
   },
 
-  // get della lista delle chat con chatId, nome, cognome e immagine dell'altro utente e ultimo messaggio
   getUserChats: async (req, res) => {
     const userId = jwtTokenUtil.extractUserIdFromRequest(req);
     User.findById(userId)

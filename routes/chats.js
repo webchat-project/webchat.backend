@@ -3,13 +3,13 @@ const router = express.Router();
 const chatController = require('../controllers/chats');
 
 
-// /chats/list get lista delle chat dell'utente (id, nome, cognome, immagine(possibilmente thumbnail), ultimo messaggio)
+// Get lista delle chat dell'utente (nome, cognome, thumbnail, ultimo messaggio, online)
 router.get('/list', chatController.getUserChats);
 
-// /chats/:user2Id get lista messaggi (se esiste la chat), altrimenti crea la chat (con info contatto (immagine originale))
+// Get lista messaggi (nome, cognome, immagine, ultimo accesso, lista messaggi)
 router.get('/:chatId', chatController.getUserChat)
 
-// /chats/:chatId
+// Delete di tutti i messaggi di una chat
 router.delete('/:chatId', chatController.deleteChat)
 
 

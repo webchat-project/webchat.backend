@@ -1,5 +1,5 @@
 const jsonwebtoken = require('jsonwebtoken');
-const BaseResponse = require('../utils/BaseResponse');
+const BaseResponse = require('./BaseResponse');
 
 module.exports = {
 

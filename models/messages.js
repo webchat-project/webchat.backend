@@ -1,7 +1,5 @@
 const mongoose = require('mongoose');
 
-
-
 const messageSchema = mongoose.Schema({
     description: String,
     image: { type: mongoose.Schema.Types.Mixed },

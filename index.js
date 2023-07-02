@@ -1,7 +1,6 @@
 /**
  * IMPORTS
  */
-
 const express = require('express');
 const mongoose = require('mongoose');
 const http = require('http');
@@ -13,10 +12,11 @@ const { Server } = require('socket.io');
 // Routes
 const userRouter = require('./routes/users');
 const chatsRouter = require('./routes/chats');
-const messagesRouter = require('./routes/messages');
+const authRouter = require('./routes/auth');
+
 
 // Utils
-const jwtTokenUtil = require('./auth/jwtTokenUtil');
+const jwtTokenUtil = require('./utils/jwtTokenUtil');
 const socketUtil = require('./utils/socketUtil');
 require('dotenv').config();
 
@@ -47,10 +47,11 @@ server.listen(process.env.PORT, () => console.log(`WebChat Server is running on 
 app.use(cors());
 app.use(express.json());
 
-// Middleware di autenticazione
+// Middleware di verifica del token
 app.use((req, res, next) => {
 
-  if (['/users/login', '/users/login/google', '/users/signup', '/'].includes(req.path)) {   //nell'array sono indicati i path esclusi
+  // Path esclusi dalla verifica del token
+  if (['/auth/login', '/auth/login/google', '/auth/signup', '/'].includes(req.path)) {
     return next();
   }
 
@@ -62,14 +63,14 @@ app.use((req, res, next) => {
 // Home
 app.get('/', (req, res) => res.send('WebChat Backend'));
 
+// Router per /auth
+app.use('/auth', authRouter)
+
 // Router per /users
 app.use('/users', userRouter);
 
 // Router per /chats
 app.use('/chats', chatsRouter)
-
-// Router per /messages
-app.use('/messages', messagesRouter)
 
 
 /**
@@ -77,7 +78,7 @@ app.use('/messages', messagesRouter)
  */
 
 const io = new Server(server, {
-  maxHttpBufferSize: 15 * 1024 * 1024,
+  maxHttpBufferSize: 15 * 1024 * 1024, // Dimensione massima messaggio ricevuto 15MB
   cors: {
     origin: "http://localhost:5001",
     methods: ["POST", "PUT", "GET", "DELETE"]

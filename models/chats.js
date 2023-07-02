@@ -1,5 +1,4 @@
 const mongoose = require('mongoose');
-const User = require('./users');
 
 const chatSchema = mongoose.Schema({
     user1Id: { type: mongoose.Schema.Types.ObjectId, ref: "Users" },

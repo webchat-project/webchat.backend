@@ -1,4 +1,5 @@
 const User = require("../models/users");
+const Messages = require("../models/messages")
 const bcrypt = require("bcrypt");
 const https = require('https');
 const Chat = require("../models/chats")
@@ -415,6 +416,9 @@ module.exports = {
                 const chatToDelete = user1.chats.filter(chat => user2.equals(chat.user1Id) || user2.equals(chat.user2Id))
                 user1.chats = user1.chats.filter(chat => !chat.equals(chatToDelete))
                 user2.chats = user2.chats.filter(chat => !chat.equals(chatToDelete))
+
+                // Elimino tutti i messaggi
+                await Messages.deleteMany({ chatId: chatToDelete })
 
                 // elimino la chat nel db
                 await Chat.findByIdAndDelete(chatToDelete);

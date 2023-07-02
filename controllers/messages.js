@@ -93,7 +93,7 @@ module.exports = {
           time: nuovoMessaggio.time
         }, null);
       }
-      // Restituisci il messaggio appena creato come risposta (solo foto)
+      // Restituisci il messaggio appena creato come risposta (solo immagine)
       return new BaseResponse({
         image: nuovoMessaggio.image,
         chatId: `${existingChat._id}`,

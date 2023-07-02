@@ -165,10 +165,11 @@ module.exports = {
         return res.status(422).json(new BaseResponse(null, 'Non puoi eliminare messaggi in una chat che non esiste!'));
       }
 
-      await Chat.findByIdAndUpdate(chatId, { messages: [] })
+      // Elimino tutti i messaggi
+      await Messages.deleteMany({ chatId: chatId })
 
-      // Rimozione entità messaggi
-      // todo
+      // Rimuovo i messaggi dalla chat
+      await Chat.findByIdAndUpdate(chatId, { messages: [] })
 
       return res.status(200).json(new BaseResponse('Messaggi rimossi con successo.', null));
 

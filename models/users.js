@@ -28,10 +28,6 @@ const userSchema = mongoose.Schema({
     },
     image: { type: mongoose.Schema.ObjectId, ref: "Images" },
     thumbnail: { type: mongoose.Schema.ObjectId, ref: "Images" },
-    theme: {
-        type: String,
-        default: 'light'
-    },
     chats: [{ type: mongoose.Schema.Types.ObjectId, ref: "Chats" }],
     contacts: [{ type: mongoose.Schema.Types.ObjectId, ref: "Users" }],
     requests: {

@@ -10,15 +10,30 @@ const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID)
 
 
 module.exports = {
-    
+
     createUser: async (req, res) => {
+
         let { firstName, lastName, email, password } = req.body;
+        email = req.body.email.trim().toLowerCase()
+
+        // Validazioni email e password
+        const u = new User({
+            firstName: firstName,
+            lastName: lastName,
+            email: email,
+            password: password,
+        });
+        const error = u.validateSync();
+        if (error) {
+            return res.status(422).json(new BaseResponse(null, error.errors[Object.keys(error.errors)[0]].message));
+        }
 
         const hashedPassword = await bcrypt.hash(password, 10);
         const user = await User.findOne({ email });
 
+
         if (user) {
-            return res.status(400).json({ msg: "Email già esistente!", status: false });
+            return res.status(422).json(new BaseResponse(null, 'Email già esistente'));
         } else {
 
             if (req.body.image === '/profile.png') {
@@ -40,12 +55,16 @@ module.exports = {
                 thumbnail: thumbnail
             });
 
-            return res.status(201).send({ msg: `Utente con email ${email} creato.`, status: true });
+            return res.status(201).json(new BaseResponse(null, null));
         }
     },
 
     login: async (req, res) => {
-        const { email, password } = req.body;
+        const { password } = req.body;
+
+        let email = req.body.email.trim().toLowerCase()
+
+
         const user = await User.findOne({ email });
 
         if (!user) return res.status(401).json(new BaseResponse(null, 'Email non corretta!'));

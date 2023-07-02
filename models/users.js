@@ -1,29 +1,34 @@
 const mongoose = require('mongoose');
-const Chats = require('./chats');
-const Images = require('./images')
 
 const userSchema = mongoose.Schema({
 
     firstName: {
         type: String,
-        required: true,
-        min: 5
+        required: true
     },
     lastName: {
         type: String,
-        required: true,
-        min: 5
+        required: true
     },
     email: {
         type: String,
         required: true,
-        min: 5,
-        unique: true
+        validate: {
+            validator: function(v) {
+                return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(v)
+            },
+            message: () => `Inserisci un'email corretta!`
+        }
     },
     password: {
         type: String,
         required: true,
-        min: 8
+        validate: {
+            validator: function(v) {
+                return /(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*\W).{8,}$/.test(v)
+            },
+            message: () => `La password deve contenere almeno 8 caratteri, uno maiuscolo, uno minuscolo uno speciale e un numero!`
+        }
     },
     image: { type: mongoose.Schema.ObjectId, ref: "Images" },
     thumbnail: { type: mongoose.Schema.ObjectId, ref: "Images" },

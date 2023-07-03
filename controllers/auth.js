@@ -5,8 +5,10 @@ const { generateJWTToken } = require("../utils/jwtTokenUtil");
 const jwtTokenUtil = require("../utils/jwtTokenUtil");
 const imagesUtils = require('../utils/imagesUtils');
 const BaseResponse = require("../utils/BaseResponse");
-const { OAuth2Client } = require("google-auth-library")
-const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID)
+const { OAuth2Client } = require("google-auth-library");
+const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+const nodeMailer = require("nodemailer");
+const { randomInt } = require("crypto");
 
 
 module.exports = {
@@ -46,17 +48,72 @@ module.exports = {
 
             const [image, thumbnail] = await imagesUtils.generateImages(imageBuffer)
 
+            const code = randomInt(100000, 999999);
+
             await User.create({
                 firstName: firstName,
                 lastName: lastName,
                 email: email,
                 password: hashedPassword,
                 image: image,
-                thumbnail: thumbnail
+                thumbnail: thumbnail,
+                code: code,
+                verified: false
             });
 
-            return res.status(201).json(new BaseResponse(null, null));
+            const transporter = nodeMailer.createTransport({
+                service: 'gmail',
+                host: 'smtp.gmail.com',
+                port: 465,
+                secure: true,
+                auth: {
+                    user: 'webchat.verify@gmail.com',
+                    pass: 'GMAIL_PASSWORD'
+                }
+            });
+
+            const mailOptions = {
+                from: 'webchat.verify@gmail.com',
+                to: email,
+                subject: 'WebChat verification code',
+                text: `Usa questo codice per verificare l'account appena creato: ${code}`
+            }
+
+            transporter.sendMail(mailOptions, (error, info) => {
+                if (error) {
+                    console.log(error)
+                    return res.status(400).json(new BaseResponse(null, "C'è stato un errore nell'invio dell'email"))
+                } else {
+                    console.log(`Email inviata all'indirizzo ${email}`)
+                    return res.status(201).json(new BaseResponse(null, null));
+                }
+            })
         }
+    },
+
+    verifyCode: async (req, res) => {
+
+        const receivedCode = req.body.code;
+        const email = req.body.email;
+
+        const user = await User.findOne({ email: email });
+
+        if (!user) {
+            return res.status(422).json(new BaseResponse(null, 'Non puoi verificare un account che non esiste!'))
+        }
+
+        if (receivedCode === user.code.toString()) {
+            await User.findByIdAndUpdate(user._id, { verified: true })
+            return res.json(new BaseResponse(null, null))
+        } else {
+            if (req.body.delete) {
+                await User.findByIdAndDelete(user._id)
+                return res.status(422).json(new BaseResponse(null, 'Codice errato! Registrati nuovamente'))
+            } else {
+                return res.status(422).json(new BaseResponse(null, 'Codice errato'))
+            }
+        }
+
     },
 
     login: async (req, res) => {

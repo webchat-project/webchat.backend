@@ -49,7 +49,7 @@ app.use(express.json());
 app.use((req, res, next) => {
 
   // Path esclusi dalla verifica del token
-  if (['/auth/login', '/auth/login/google', '/auth/signup', '/'].includes(req.path)) {
+  if (['/auth/login', '/auth/login/google', '/auth/signup', '/auth/signup/verify', '/'].includes(req.path)) {
     return next();
   }
 

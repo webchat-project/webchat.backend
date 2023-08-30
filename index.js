@@ -49,7 +49,7 @@ app.use(express.json());
 app.use((req, res, next) => {
 
   // Path esclusi dalla verifica del token
-  if (['/auth/login', '/auth/login/google', '/auth/signup', '/'].includes(req.path)) {
+  if (['/auth/login', '/auth/login/google', '/auth/signup', '/auth/signup/verify', '/'].includes(req.path)) {
     return next();
   }
 
@@ -77,7 +77,7 @@ app.use('/chats', chatsRouter);
 const io = new Server(server, {
   maxHttpBufferSize: 15 * 1024 * 1024, // Dimensione massima messaggio ricevuto 15MB
   cors: {
-    origin: "http://localhost:5001",
+    origin: "http://localhost:3000",
     methods: ["POST", "PUT", "GET", "DELETE"]
   }
 });

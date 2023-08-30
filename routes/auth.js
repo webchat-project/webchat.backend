@@ -10,6 +10,9 @@ const upload = multer({ storage: multerStorage, limits: { fileSize: 15 * 1024 * 
 // Creazione dell'utente
 router.post('/signup', upload.single('image'), authController.createUser);
 
+// Verifica codice registrazione
+router.post('/signup/verify', authController.verifyCode)
+
 // Login
 router.post('/login', authController.login);
 

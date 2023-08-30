@@ -14,8 +14,8 @@ const userSchema = mongoose.Schema({
         type: String,
         required: true,
         validate: {
-            validator: function(v) {
-                return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(v)
+            validator: function (v) {
+                return /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(v)
             },
             message: () => `Inserisci un'email corretta!`
         }
@@ -24,7 +24,7 @@ const userSchema = mongoose.Schema({
         type: String,
         required: true,
         validate: {
-            validator: function(v) {
+            validator: function (v) {
                 return /(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*\W).{8,}$/.test(v)
             },
             message: () => `La password deve contenere almeno 8 caratteri, uno maiuscolo, uno minuscolo uno speciale e un numero!`
@@ -48,7 +48,9 @@ const userSchema = mongoose.Schema({
     lastSeen: {
         type: Number,
         default: new Date().getTime()
-    }
+    },
+    code: { type: Number },
+    verified: { type: Boolean }
 });
 
 

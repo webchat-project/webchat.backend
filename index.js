@@ -21,7 +21,7 @@ require('dotenv').config();
 
 
 /**
- * CONNECTIONS
+ * CONNECTIONS 2.00
  */
 
 // MongoDB
@@ -56,19 +56,19 @@ app.use((req, res, next) => {
   // Middleware di verifica del token
   jwtTokenUtil.verifyJWTToken(req, res, next);
 
-})
+});
 
 // Home
 app.get('/', (req, res) => res.send('WebChat Backend'));
 
 // Router per /auth
-app.use('/auth', authRouter)
+app.use('/auth', authRouter);
 
 // Router per /users
 app.use('/users', userRouter);
 
 // Router per /chats
-app.use('/chats', chatsRouter)
+app.use('/chats', chatsRouter);
 
 
 /**

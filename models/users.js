@@ -15,7 +15,7 @@ const userSchema = mongoose.Schema({
         required: true,
         validate: {
             validator: function (v) {
-                return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(v)
+                return /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(v)
             },
             message: () => `Inserisci un'email corretta!`
         }

@@ -77,7 +77,7 @@ app.use('/chats', chatsRouter)
 const io = new Server(server, {
   maxHttpBufferSize: 15 * 1024 * 1024, // Dimensione massima messaggio ricevuto 15MB
   cors: {
-    origin: "http://localhost:5001",
+    origin: "https://webchatfrontend1.onrender.com",
     methods: ["POST", "PUT", "GET", "DELETE"]
   }
 });

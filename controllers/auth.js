@@ -118,32 +118,37 @@ module.exports = {
                     })
 
                     // Termine della trasmissione
-                    r.on('end', async () => {
-
+                    r.on('end', () => {
                         // Concatena i chunk in un unico buffer
                         const imgFile = { buffer: Buffer.concat(data), mimetype: 'image/png' };
-
+                    
                         // Genera le immagini
-                        const [image, thumbnail] = await imagesUtils.generateImages(imgFile)
-
-                        // L'utente registrato con google ha la password vuota
-                        await User.schema.path('password').required(false)
-
-                        const newUser = await User.create({
-                            firstName: firstName,
-                            lastName: lastName,
-                            email: email,
-                            image: image,
-                            thumbnail: thumbnail
-                        })
-
-                        // Ripristino il required
-                        await User.schema.path('password').required(true)
-
-                        // Login
-                        const jwtToken = jwtTokenUtil.generateJWTToken(newUser);
-                        return res.json(new BaseResponse({ jwtToken }, null))
-                    })
+                        imagesUtils.generateImages(imgFile)
+                            .then(([image, thumbnail]) => {
+                                // L'utente registrato con Google ha la password vuota
+                                User.schema.path('password').required(false);
+                    
+                                return User.create({
+                                    firstName: firstName,
+                                    lastName: lastName,
+                                    email: email,
+                                    image: image,
+                                    thumbnail: thumbnail,
+                                });
+                            })
+                            .then((newUser) => {
+                                // Ripristino il required
+                                User.schema.path('password').required(true);
+                    
+                                // Login
+                                const jwtToken = jwtTokenUtil.generateJWTToken(newUser);
+                                res.json(new BaseResponse({ jwtToken }, null));
+                            })
+                            .catch((error) => {
+                                console.error(error);
+                                res.json(new BaseResponse(null, error));
+                            });
+                    });                    
 
                 }).on('error', error => {
                     return res.json(new BaseResponse(null, error))

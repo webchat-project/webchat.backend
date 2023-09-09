@@ -34,32 +34,24 @@ module.exports = {
             let response = jwtTokenUtil.verifyJWTTokenSocket(data.jwtToken)
 
             if (!response.error) {
-                if (data.image) {
-                    response = await messageController.createMessage(data);
+                try {
+                    const response = await messageController.createMessage(data);
                     if (!response.error) {
                         // Se non ci sono errori nella generazione del messaggio, emette l'evento di ricezione per l'altro utente della chat
-                        socket.to(data.chatId).emit("receivedMessage", response)
+                        socket.to(data.chatId).emit("receivedMessage", response);
                         // Risponde all'utente che ha inviato il messaggio per informarlo del corretto invio del messaggio
-                        callback(new BaseResponse(null, null))
+                        callback(new BaseResponse(null, null));
                     } else {
                         // Non inviare il messaggio all'altro utente
                         // Risponde all'utente che ha inviato il messaggio per informarlo dell'errato invio del messaggio
-                        callback(new BaseResponse(null, response.error))
+                        callback(new BaseResponse(null, response.error));
                     }
-
-                } else {
-                    response = await messageController.createMessage(data);
-                    if (!response.error) {
-                        // Se non ci sono errori nella generazione del messaggio, emette l'evento di ricezione per l'altro utente della chat
-                        socket.to(data.chatId).emit("receivedMessage", response)
-                        // Risponde all'utente che ha inviato il messaggio per informarlo del corretto invio del messaggio
-                        callback(new BaseResponse(null, null))
-                    } else {
-                        // Non inviare il messaggio all'altro utente
-                        // Risponde all'utente che ha inviato il messaggio per informarlo dell'errato invio del messaggio
-                        callback(new BaseResponse(null, response.error))
-                    }
+                } catch (error) {
+                    // Handle any other errors that might occur during message creation
+                    console.error(error);
+                    callback(new BaseResponse(null, error.message));
                 }
+                
             } else {
                 // Non inviare il messaggio all'altro utente
                 // Risponde all'utente che ha inviato il messaggio per informarlo dell'errato invio del messaggio

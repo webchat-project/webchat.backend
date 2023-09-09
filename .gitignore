@@ -21,3 +21,6 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+sonar-project.properties
+.scannerwork/report-task.txt
+.scannerwork/.sonar_lock

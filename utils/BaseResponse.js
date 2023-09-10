@@ -1,4 +1,5 @@
 class BaseResponse {
+    
     constructor(body, error) {
         this.body = body
         this.error = error

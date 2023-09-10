@@ -15,8 +15,9 @@ module.exports = {
 
     createUser: async (req, res) => {
 
-        let { firstName, lastName, email, password } = req.body;
-        email = req.body.email.trim().toLowerCase()
+        let { firstName, lastName, password } = req.body;
+       
+       let email = req.body.email.trim().toLowerCase()
 
         // Validazioni email e password
         const u = new User({

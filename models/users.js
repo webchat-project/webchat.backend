@@ -24,8 +24,8 @@ const userSchema = mongoose.Schema({
         type: String,
         required: true,
         validate: {
-            validator: function (v) {
-                return /(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*\W).{8,}$/.test(v)
+            validator: function (v) { //   OLD REGEX /(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*\W).{8,}$/
+                return /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/.test(v)
             },
             message: () => `La password deve contenere almeno 8 caratteri, uno maiuscolo, uno minuscolo uno speciale e un numero!`
         }

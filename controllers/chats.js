@@ -136,8 +136,10 @@ module.exports = {
               online: otherUser.online
             }
           })
-        ).then(c =>
-          c.sort((a, b) => b.lastMessageTime - a.lastMessageTime)
+        ).then((c) =>{
+          return c.sort((a, b) => b.lastMessageTime - a.lastMessageTime)
+        }
+          
         )
         , null)))
       .catch(err => res.status(400).json(new BaseResponse(null, err.message)))

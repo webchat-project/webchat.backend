@@ -17,9 +17,9 @@ module.exports = {
     },
 
     verifyJWTToken(req, res, next) {
-        if (!req.headers.authorization || !req.headers.authorization.startsWith('Bearer ')) {
+        if (!req.headers.authorization?.startsWith('Bearer ')) {
             return res.status(401).send(new BaseResponse(null, 'Not authenticated!'))
-        } else {
+          }else {
             const jwtToken = req.headers.authorization.slice(7);
             jsonwebtoken.verify(jwtToken, process.env.PRIVATE_KEY, (err, decode) => {
                 if (err) {

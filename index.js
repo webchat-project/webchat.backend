@@ -42,7 +42,10 @@ server.listen(process.env.PORT, () => console.log(`WebChat Server is running on 
  * MIDDLEWARES
  */
 // Middlewares per la gestione dei CORS e delle risposte
-app.use(cors());
+app.use(cors({
+  origin: "http://localhost:3000",
+  methods: ["POST", "PUT", "GET", "DELETE"]
+}));
 app.use(express.json());
 
 // Middleware di verifica del token
